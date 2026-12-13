@@ -103,7 +103,7 @@ const BloomView = () => {
         <meta name="twitter:image" content={ogImage} />
       </Helmet>
       <Watermark />
-      <ReceiverExperience card={card} onReset={handleReset} shareUrl={shareUrl} />
+      <ReceiverExperience card={card} onReset={handleReset} shareUrl={shareUrl} enableMelody />
     </>
   );
 };

@@ -1,11 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Volume2, VolumeX } from 'lucide-react';
 import { FlowerSVG } from './FlowerSVG';
 import { CharacterSVG } from './CharacterSVG';
 import { EnvironmentBg } from './EnvironmentBg';
 import { FloatingPetals } from './FloatingPetals';
 import { MessageCardRenderer } from './cards/MessageCardRenderer';
-import { playBloomChime, playPaperUnfold } from '@/lib/sounds';
+import { Button } from '@/components/ui/button';
+import { playBloomChime, playPaperUnfold, startBloomMelody, type BloomMelodyPlayback } from '@/lib/sounds';
 import type { BloomCard } from '@/types/bloom';
 
 type Phase = 'env' | 'intro' | 'walk' | 'pause' | 'action' | 'drop' | 'land' | 'bloom' | 'card';
@@ -14,11 +16,31 @@ interface ReceiverExperienceProps {
   card: BloomCard;
   onReset: () => void;
   shareUrl?: string;
+  enableMelody?: boolean;
 }
 
-export const ReceiverExperience = ({ card, onReset, shareUrl }: ReceiverExperienceProps) => {
+export const ReceiverExperience = ({ card, onReset, shareUrl, enableMelody = false }: ReceiverExperienceProps) => {
   const [phase, setPhase] = useState<Phase>('intro');
   const [copied, setCopied] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const melodyRef = useRef<BloomMelodyPlayback | null>(null);
+
+  useEffect(() => {
+    if (!enableMelody) return;
+
+    let active = true;
+    const playback = startBloomMelody();
+    melodyRef.current = playback;
+    void playback.ready.then((playing) => {
+      if (active && melodyRef.current === playback) setMusicPlaying(playing);
+    });
+
+    return () => {
+      active = false;
+      playback.stop();
+      if (melodyRef.current === playback) melodyRef.current = null;
+    };
+  }, [enableMelody]);
 
   useEffect(() => {
     const timers = [
@@ -40,11 +62,40 @@ export const ReceiverExperience = ({ card, onReset, shareUrl }: ReceiverExperien
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleToggleMusic = async () => {
+    if (musicPlaying) {
+      melodyRef.current?.stop();
+      melodyRef.current = null;
+      setMusicPlaying(false);
+      return;
+    }
+
+    melodyRef.current?.stop();
+    const playback = startBloomMelody();
+    melodyRef.current = playback;
+    const playing = await playback.ready;
+    if (melodyRef.current === playback) setMusicPlaying(playing);
+  };
+
   const phaseIndex = ['env', 'intro', 'walk', 'pause', 'action', 'drop', 'land', 'bloom', 'card'].indexOf(phase);
 
   return (
     <div className="fixed inset-0 overflow-hidden">
       <EnvironmentBg environment={card.environment} particleColor={card.particleColor} glowColor={card.glowColor} />
+      {enableMelody && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={handleToggleMusic}
+          aria-label={musicPlaying ? 'Turn melody off' : 'Turn melody on'}
+          aria-pressed={musicPlaying}
+          title={musicPlaying ? 'Turn melody off' : 'Turn melody on'}
+          className="glass-card fixed right-4 top-4 z-30 h-11 w-11 text-foreground/80 hover:bg-primary/10 hover:text-foreground"
+        >
+          {musicPlaying ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+        </Button>
+      )}
       {phaseIndex >= 7 && <FloatingPetals count={12} color={card.petalColor} />}
 
       <div className="relative z-10 flex flex-col items-center justify-end h-full px-4 pb-6 safe-area-inset overflow-hidden">
