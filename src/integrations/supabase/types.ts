@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -20,6 +20,7 @@ export type Database = {
           total_blooms: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           total_blooms?: number
@@ -34,17 +35,18 @@ export type Database = {
       }
       shared_blooms: {
         Row: {
-          card_data: Json
+          card_data: NonNullable<Json>
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
-          card_data: Json
+          card_data: NonNullable<Json>
           created_at?: string
           id: string
         }
         Update: {
-          card_data?: Json
+          card_data?: NonNullable<Json>
           created_at?: string
           id?: string
         }
@@ -60,6 +62,7 @@ export type Database = {
           sender_name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           flower_color: string
