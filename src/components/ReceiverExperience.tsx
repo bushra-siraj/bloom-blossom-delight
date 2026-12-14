@@ -29,16 +29,47 @@ export const ReceiverExperience = ({ card, onReset, shareUrl, enableMelody = fal
     if (!enableMelody) return;
 
     let active = true;
-    const playback = startBloomMelody();
-    melodyRef.current = playback;
-    void playback.ready.then((playing) => {
-      if (active && melodyRef.current === playback) setMusicPlaying(playing);
-    });
+    const removeInteractionListeners = () => {
+      window.removeEventListener('pointerdown', retryPlayback);
+      window.removeEventListener('keydown', retryPlayback);
+    };
+    const retryPlayback = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-melody-toggle], [data-bloom-reset]')) return;
+      removeInteractionListeners();
+      startPlayback();
+    };
+    const startPlayback = () => {
+      if (!active || melodyRef.current) return;
+
+      const playback = startBloomMelody();
+      melodyRef.current = playback;
+      void playback.ready.then((playing) => {
+        if (!active || melodyRef.current !== playback) return;
+        if (playing) {
+          setMusicPlaying(true);
+          removeInteractionListeners();
+        } else {
+          melodyRef.current = null;
+        }
+      });
+    };
+    const stopPlayback = () => {
+      melodyRef.current?.stop();
+      melodyRef.current = null;
+      setMusicPlaying(false);
+    };
+
+    window.addEventListener('pointerdown', retryPlayback);
+    window.addEventListener('keydown', retryPlayback);
+    window.addEventListener('pagehide', stopPlayback);
+    startPlayback();
 
     return () => {
       active = false;
-      playback.stop();
-      if (melodyRef.current === playback) melodyRef.current = null;
+      removeInteractionListeners();
+      window.removeEventListener('pagehide', stopPlayback);
+      melodyRef.current?.stop();
+      melodyRef.current = null;
     };
   }, [enableMelody]);
 
@@ -77,6 +108,13 @@ export const ReceiverExperience = ({ card, onReset, shareUrl, enableMelody = fal
     if (melodyRef.current === playback) setMusicPlaying(playing);
   };
 
+  const handleCreateBloom = () => {
+    melodyRef.current?.stop();
+    melodyRef.current = null;
+    setMusicPlaying(false);
+    onReset();
+  };
+
   const phaseIndex = ['env', 'intro', 'walk', 'pause', 'action', 'drop', 'land', 'bloom', 'card'].indexOf(phase);
 
   return (
@@ -87,6 +125,7 @@ export const ReceiverExperience = ({ card, onReset, shareUrl, enableMelody = fal
           type="button"
           variant="ghost"
           size="icon"
+          data-melody-toggle
           onClick={handleToggleMusic}
           aria-label={musicPlaying ? 'Turn melody off' : 'Turn melody on'}
           aria-pressed={musicPlaying}
@@ -200,7 +239,7 @@ export const ReceiverExperience = ({ card, onReset, shareUrl, enableMelody = fal
                   {copied ? 'Copied!' : 'Copy Link'}
                 </button>
 
-                <button onClick={onReset}
+                <button data-bloom-reset onClick={handleCreateBloom}
                   className="glass-card px-6 py-3 min-h-[44px] text-sm font-body text-primary transition-all glow-border hover:shadow-[0_0_25px_hsl(330_60%_65%/0.3)] active:scale-95">
                   🌸 Create your own bloom
                 </button>

@@ -98,9 +98,14 @@ function GlassStatCard({ label, value, isNumeric = false }: { label: string; val
 }
 
 export function AppSidebar({ card, bloomVersion = 0 }: AppSidebarProps) {
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === 'collapsed';
   const [overlay, setOverlay] = useState<OverlayType>(null);
+
+  const openOverlay = (nextOverlay: Exclude<OverlayType, null>) => {
+    if (isMobile) setOpenMobile(false);
+    setOverlay(nextOverlay);
+  };
 
   const flowerCount = card ? bouquetSizeToCount[card.bouquetSize] ?? 1 : 1;
   const flowerType = card?.flowerType ?? 'rose';
@@ -140,7 +145,7 @@ export function AppSidebar({ card, bloomVersion = 0 }: AppSidebarProps) {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   tooltip="Our Vision"
-                  onClick={() => setOverlay('vision')}
+                  onClick={() => openOverlay('vision')}
                   className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-foreground/60 hover:text-primary hover:bg-primary/5 transition-colors cursor-pointer"
                 >
                   <Eye className="h-4 w-4 shrink-0" />
@@ -150,7 +155,7 @@ export function AppSidebar({ card, bloomVersion = 0 }: AppSidebarProps) {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   tooltip="Bouquet Analytics"
-                  onClick={() => setOverlay('analytics')}
+                  onClick={() => openOverlay('analytics')}
                   className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-foreground/60 hover:text-primary hover:bg-primary/5 transition-colors cursor-pointer"
                 >
                   <BarChart3 className="h-4 w-4 shrink-0" />
@@ -291,7 +296,7 @@ function VisionContent() {
               href={link.href}
               target={link.target}
               rel={link.target === '_blank' ? 'noopener noreferrer' : undefined}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/20 text-foreground/50 text-xs font-display transition-all duration-300 hover:text-[hsl(var(--accent-leaf))] hover:border-[hsl(var(--accent-leaf)/0.3)] hover:shadow-[0_0_12px_hsl(var(--accent-leaf)/0.3)]"
+              className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/20 text-foreground/50 text-xs font-display transition-all duration-300 hover:text-[hsl(var(--accent-leaf))] hover:border-[hsl(var(--accent-leaf)/0.3)] hover:shadow-[0_0_12px_hsl(var(--accent-leaf)/0.3)]"
             >
               <link.icon className="h-3 w-3" />
               <span>{link.label}</span>
