@@ -3,7 +3,7 @@ export type FlowerColor = 'rose' | 'lavender' | 'mint' | 'peach' | 'sky' | 'gold
 export type LeafStyle = 'classic' | 'round' | 'pointed' | 'none';
 export type BouquetSize = 'single' | 'small' | 'large';
 export type Environment = 'midnight' | 'sunset' | 'forest' | 'clouds';
-export type CardStyle = 'classic' | 'polaroid' | 'envelope' | 'glass';
+export type CardStyle = 'classic' | 'polaroid' | 'envelope';
 export type FontStyle = 'romantic' | 'handwritten' | 'modern';
 export type Decoration = 'bow' | 'sparkles' | 'hearts' | 'butterflies' | 'vines' | 'none';
 export type CharacterType = 'girl' | 'boy' | 'cat' | 'robot' | 'ghost' | 'butterfly';
@@ -35,7 +35,7 @@ export const defaultCard: BloomCard = {
   leafStyle: 'classic',
   bouquetSize: 'single',
   environment: 'midnight',
-  cardStyle: 'glass',
+  cardStyle: 'envelope',
   fontStyle: 'romantic',
   decoration: 'sparkles',
   message: 'You are blooming wonderful!',

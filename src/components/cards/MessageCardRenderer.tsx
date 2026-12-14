@@ -15,12 +15,10 @@ export const MessageCardRenderer = ({ card, mini = false, expanded = false }: Me
       return <PolaroidCard card={card} mini={mini} expanded={expanded} />;
     case 'envelope':
       return <EnvelopeCard card={card} mini={mini} expanded={expanded} />;
-    case 'glass':
-      return <GlassCard card={card} mini={mini} expanded={expanded} />;
     case 'classic':
       return <ClassicCard card={card} mini={mini} expanded={expanded} />;
     default:
-      return <GlassCard card={card} mini={mini} expanded={expanded} />;
+      return <ClassicCard card={card} mini={mini} expanded={expanded} />;
   }
 };
 
@@ -104,65 +102,80 @@ const PolaroidCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
 
 /* ── 2. Envelope Card ── */
 const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: boolean; expanded?: boolean }) => {
-  const [opened, setOpened] = useState(!mini);
+  const [opened, setOpened] = useState(false);
 
   return (
-    <div className={`relative ${mini ? 'max-w-[180px]' : 'max-w-xs w-full'}`}>
+    <div
+      className={`relative ${mini ? 'max-w-[180px]' : 'max-w-xs w-full'} ${!opened && !mini ? 'cursor-pointer' : ''}`}
+      role={!mini ? 'button' : undefined}
+      tabIndex={!mini ? 0 : undefined}
+      aria-label={!mini ? (opened ? 'Envelope opened' : 'Open envelope') : undefined}
+      aria-expanded={!mini ? opened : undefined}
+      onClick={() => !mini && setOpened(true)}
+      onKeyDown={event => {
+        if (!mini && !opened && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          setOpened(true);
+        }
+      }}
+    >
       <div
-        className={`relative overflow-hidden border border-foreground/10 ${mini ? 'rounded-md' : 'rounded-lg'}`}
-        style={{ backgroundColor: `${card.cardColor}dd` }}
+        className={`relative overflow-hidden border border-foreground/15 shadow-lg ${mini ? 'rounded-md' : 'rounded-lg'}`}
+        style={{
+          backgroundColor: `${card.cardColor}dd`,
+          minHeight: mini ? 96 : opened ? 200 : 150,
+          transition: 'min-height 0.4s ease',
+        }}
       >
         <motion.div
-          className="absolute top-0 left-0 right-0 z-10 origin-top"
-          style={{ backgroundColor: `${card.cardColor}bb` }}
+          className={`absolute inset-x-2 z-10 border border-foreground/10 shadow-md ${mini ? 'top-1 p-2' : 'top-2 p-4'}`}
+          style={{ backgroundColor: '#fff8ef' }}
+          initial={false}
+          animate={{ y: opened ? 0 : mini ? 22 : 42, opacity: opened ? 1 : 0 }}
+          transition={{ duration: 0.45, delay: opened ? 0.25 : 0 }}
+        >
+          <Msg card={card} mini={mini} expanded={expanded} />
+        </motion.div>
+
+        <motion.svg
+          viewBox="0 0 100 40"
+          preserveAspectRatio="none"
+          className="absolute top-0 left-0 right-0 z-30 h-[42%] w-full origin-top drop-shadow-sm"
           initial={false}
           animate={{ rotateX: opened ? 180 : 0 }}
           transition={{ duration: 0.6 }}
+          style={{ backgroundColor: `${card.cardColor}bb`, backfaceVisibility: 'hidden' }}
         >
-          <svg viewBox="0 0 100 40" className="w-full" preserveAspectRatio="none">
-            <polygon points="0,0 50,40 100,0" fill="currentColor" className="text-foreground/5" />
-          </svg>
-        </motion.div>
+          <polygon points="0,0 50,40 100,0" fill="hsl(var(--foreground) / 0.08)" />
+        </motion.svg>
+
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className={`absolute inset-0 z-20 h-full w-full transition-opacity duration-300 ${opened ? 'opacity-0' : 'opacity-100'}`}
+        >
+          <polygon points="0,0 50,55 0,100" fill="hsl(var(--foreground) / 0.06)" />
+          <polygon points="100,0 50,55 100,100" fill="hsl(var(--foreground) / 0.06)" />
+          <polygon points="0,100 50,55 100,100" fill="hsl(var(--foreground) / 0.12)" />
+          <path d="M0 0 50 55 100 0 M0 100 50 55 100 100" fill="none" stroke="hsl(var(--foreground) / 0.12)" strokeWidth="1" />
+        </svg>
+
+        {!opened && (
+          <div className={`absolute z-40 left-1/2 -translate-x-1/2 rounded-full bg-primary/80 text-background shadow ${mini ? 'top-7 px-1 text-[6px]' : 'top-[30%] px-2 py-1 text-[9px]'}`}>
+            ♡
+          </div>
+        )}
 
         <motion.div
-          className={`relative z-0 ${mini ? 'p-2 pt-6' : 'p-4 pt-10'}`}
-          initial={mini ? {} : { y: 30, opacity: 0 }}
-          animate={opened ? { y: 0, opacity: 1 } : { y: 30, opacity: 0 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
-          onClick={() => !opened && setOpened(true)}
+          className={`absolute bottom-1 left-0 right-0 z-40 text-center font-body text-foreground/45 ${mini ? 'text-[6px]' : 'text-[9px]'}`}
+          animate={{ opacity: opened ? 0 : 1 }}
         >
-          <div
-            className={`bg-foreground/5 border border-foreground/5 ${mini ? 'p-2 rounded-sm' : 'p-4 rounded-md'}`}
-          >
-            <Msg card={card} mini={mini} expanded={expanded} />
-          </div>
+          tap to open
         </motion.div>
-
-        <div className={`absolute ${mini ? 'top-1 right-1 w-4 h-5' : 'top-2 right-2 w-6 h-7'} border border-foreground/10 rounded-sm flex items-center justify-center`}>
-          <span className={mini ? 'text-[6px]' : 'text-[8px]'}>♡</span>
-        </div>
       </div>
     </div>
   );
 };
-
-/* ── 3. Glass Card ── */
-const GlassCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: boolean; expanded?: boolean }) => (
-  <div className={`relative ${mini ? 'max-w-[180px]' : 'max-w-xs w-full'}`}>
-    <div className="absolute -inset-1 rounded-2xl opacity-40 blur-xl"
-      style={{ background: `radial-gradient(circle, ${card.glowColor}66, transparent 70%)` }} />
-    <div
-      className={`relative glass-card ${mini ? 'p-2.5 rounded-lg' : 'p-5 rounded-xl'}`}
-      style={{
-        boxShadow: `0 0 30px -5px ${card.glowColor}33, inset 0 1px 0 hsl(270 15% 40% / 0.15)`,
-        border: `1px solid ${card.glowColor}22`,
-      }}
-    >
-      <div className="absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
-      <Msg card={card} mini={mini} expanded={expanded} />
-    </div>
-  </div>
-);
 
 /* ── 4. Classic Greeting Card ── */
 const ClassicCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: boolean; expanded?: boolean }) => {
@@ -221,7 +234,6 @@ export const CardStylePreview = ({ style, selected, onClick }: {
   const labels: Record<CardStyle, string> = {
     polaroid: 'Polaroid',
     envelope: 'Envelope',
-    glass: 'Glass',
     classic: 'Classic',
   };
 
@@ -240,14 +252,6 @@ export const CardStylePreview = ({ style, selected, onClick }: {
             <polygon points="0,0 50,30 100,0" fill="currentColor" className="text-foreground/5" />
           </svg>
           <div className="absolute bottom-1 left-1 right-1 h-3 bg-foreground/5 rounded-sm" />
-        </div>
-      </div>
-    ),
-    glass: (
-      <div className="h-16 flex items-center justify-center">
-        <div className="glass-card w-14 h-10 rounded-lg relative overflow-hidden">
-          <div className="absolute top-0 left-2 right-2 h-px bg-gradient-to-r from-transparent via-foreground/20 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5" />
         </div>
       </div>
     ),

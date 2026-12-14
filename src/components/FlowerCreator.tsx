@@ -20,7 +20,7 @@ const flowerColors: FlowerColor[] = ['rose', 'lavender', 'mint', 'peach', 'sky',
 const leafStyles: LeafStyle[] = ['classic', 'round', 'pointed', 'none'];
 const bouquetSizes: BouquetSize[] = ['single', 'small', 'large'];
 const environments: Environment[] = ['midnight', 'sunset', 'forest', 'clouds'];
-const cardStyles: CardStyle[] = ['classic', 'polaroid', 'envelope', 'glass'];
+const cardStyles: CardStyle[] = ['classic', 'polaroid', 'envelope'];
 const fontStyles: FontStyle[] = ['romantic', 'handwritten', 'modern'];
 const decorations: Decoration[] = ['bow', 'sparkles', 'hearts', 'butterflies', 'vines', 'none'];
 const characters: CharacterType[] = ['girl', 'boy', 'cat', 'robot', 'ghost', 'butterfly'];
@@ -31,13 +31,6 @@ const envLabels: Record<Environment, { icon: string; name: string }> = {
   sunset: { icon: '🌅', name: 'Sunset Field' },
   forest: { icon: '🌲', name: 'Forest Clearing' },
   clouds: { icon: '☁️', name: 'Dreamy Clouds' },
-};
-
-const cardStyleLabels: Record<CardStyle, string> = {
-  classic: 'Classic Card',
-  polaroid: 'Polaroid',
-  envelope: 'Envelope',
-  glass: 'Glass Card',
 };
 
 const colorPresets = [
