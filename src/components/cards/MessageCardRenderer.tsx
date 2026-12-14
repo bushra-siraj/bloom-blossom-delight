@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { DecorationSVG } from '../DecorationSVG';
 import type { BloomCard, CardStyle, FontStyle } from '@/types/bloom';
 
@@ -38,11 +38,34 @@ const DecoRow = ({ card, size }: { card: BloomCard; size: number }) =>
     </div>
   ) : null;
 
-const Msg = ({ card, mini, expanded = false }: { card: BloomCard; mini: boolean; expanded?: boolean }) => {
-  const textColor = card.fontColor || 'hsl(0 0% 15%)';
-  const senderColor = card.fontColor
-    ? card.fontColor
-    : 'hsl(0 0% 30%)';
+const hexLuminance = (color: string) => {
+  if (!/^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(color)) return null;
+  const hex = color.length === 4
+    ? color.slice(1).split('').map(channel => channel + channel).join('')
+    : color.slice(1);
+  const channels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255);
+  const linear = channels.map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+};
+
+const Msg = ({ card, mini, expanded = false, surfaceColor }: {
+  card: BloomCard;
+  mini: boolean;
+  expanded?: boolean;
+  surfaceColor?: string;
+}) => {
+  const preferredColor = card.fontColor || 'hsl(0 0% 15%)';
+  const surfaceLuminance = surfaceColor ? hexLuminance(surfaceColor) : null;
+  const textLuminance = hexLuminance(preferredColor);
+  const contrast = surfaceLuminance !== null && textLuminance !== null
+    ? (Math.max(surfaceLuminance, textLuminance) + 0.05) / (Math.min(surfaceLuminance, textLuminance) + 0.05)
+    : Infinity;
+  const textColor = contrast >= 4.5
+    ? preferredColor
+    : surfaceLuminance !== null
+      ? surfaceLuminance < 0.18 ? '#fff8ef' : '#1a1a26'
+      : preferredColor;
+  const senderColor = card.fontColor ? textColor : 'hsl(0 0% 30%)';
 
   return (
     <div className="text-center space-y-1.5">
@@ -103,10 +126,11 @@ const PolaroidCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
 /* ── 2. Envelope Card ── */
 const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: boolean; expanded?: boolean }) => {
   const [opened, setOpened] = useState(false);
+  const gradientId = `envelope-${useId().replace(/:/g, '')}`;
 
   return (
     <div
-      className={`relative ${mini ? 'max-w-[180px]' : 'max-w-xs w-full'} ${!opened && !mini ? 'cursor-pointer' : ''}`}
+      className={`relative w-full ${mini ? 'max-w-[180px]' : 'max-w-xs'} ${!opened && !mini ? 'cursor-pointer' : ''}`}
       role={!mini ? 'button' : undefined}
       tabIndex={!mini ? 0 : undefined}
       aria-label={!mini ? (opened ? 'Envelope opened' : 'Open envelope') : undefined}
@@ -118,61 +142,118 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
           setOpened(true);
         }
       }}
+      style={{ aspectRatio: '1.58', minHeight: mini ? 108 : 190, perspective: '1000px' }}
     >
       <div
-        className={`relative overflow-hidden border border-foreground/15 shadow-lg ${mini ? 'rounded-md' : 'rounded-lg'}`}
+        className="absolute inset-0 overflow-hidden rounded-xl border border-white/15"
         style={{
-          backgroundColor: `${card.cardColor}dd`,
-          minHeight: mini ? 96 : opened ? 200 : 150,
-          transition: 'min-height 0.4s ease',
+          background: 'linear-gradient(145deg, #a54f68 0%, #853b59 48%, #6d2d49 100%)',
+          boxShadow: '0 18px 38px hsl(0 0% 0% / 0.38), inset 0 1px 0 hsl(0 0% 100% / 0.24)',
         }}
       >
-        <motion.div
-          className={`absolute inset-x-2 z-10 border border-foreground/10 shadow-md ${mini ? 'top-1 p-2' : 'top-2 p-4'}`}
-          style={{ backgroundColor: '#fff8ef' }}
-          initial={false}
-          animate={{ y: opened ? 0 : mini ? 22 : 42, opacity: opened ? 1 : 0 }}
-          transition={{ duration: 0.45, delay: opened ? 0.25 : 0 }}
-        >
-          <Msg card={card} mini={mini} expanded={expanded} />
-        </motion.div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_25%_10%,hsl(0_0%_100%_/_0.16),transparent_55%)]" />
+      </div>
 
+      <motion.div
+        className="absolute inset-x-[8%] top-[7%] z-10 flex items-center justify-center rounded-[3px] border border-white/25 p-3 shadow-xl"
+        style={{
+          height: '82%',
+          backgroundColor: card.cardColor,
+          boxShadow: '0 10px 24px hsl(0 0% 0% / 0.28), inset 0 1px 0 hsl(0 0% 100% / 0.3)',
+        }}
+        initial={false}
+        animate={{
+          y: opened ? '-24%' : '12%',
+          opacity: opened ? 1 : 0,
+          scale: opened ? 1 : 0.96,
+        }}
+        transition={{ duration: 0.65, delay: opened ? 0.18 : 0, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div className="w-full">
+          <Msg card={card} mini={mini} expanded={expanded} surfaceColor={card.cardColor} />
+        </div>
+      </motion.div>
+
+      <svg
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        className="absolute inset-0 z-20 h-full w-full"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={`${gradientId}-fold`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#f4b9a2" stopOpacity=".23" />
+            <stop offset="100%" stopColor="#3b1830" stopOpacity=".28" />
+          </linearGradient>
+        </defs>
+        <polygon points="0,0 50,53 0,100" fill={`url(#${gradientId}-fold)`} />
+        <polygon points="100,0 50,53 100,100" fill={`url(#${gradientId}-fold)`} />
+        <polygon points="0,100 50,53 100,100" fill="#54213f" fillOpacity=".22" />
+        <path d="M0 0 50 53 100 0 M0 100 50 53 100 100" fill="none" stroke="#f8c5ac" strokeOpacity=".36" strokeWidth=".7" />
+      </svg>
+
+      <motion.svg
+        viewBox="0 0 100 56"
+        preserveAspectRatio="none"
+        className="absolute left-0 top-0 z-30 h-[56%] w-full origin-top drop-shadow-md"
+        initial={false}
+        animate={{ rotateX: opened ? 180 : 0 }}
+        transition={{ duration: 0.62, ease: [0.4, 0, 0.2, 1] }}
+        style={{ backfaceVisibility: 'hidden' }}
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={`${gradientId}-flap`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#b45a70" />
+            <stop offset="100%" stopColor="#76314e" />
+          </linearGradient>
+        </defs>
+        <polygon points="0,0 100,0 50,56" fill={`url(#${gradientId}-flap)`} />
+        <path d="M1 1 50 55 99 1" fill="none" stroke="#f4c3ac" strokeOpacity=".34" strokeWidth=".8" />
+      </motion.svg>
+
+      {!mini && (
         <motion.svg
-          viewBox="0 0 100 40"
-          preserveAspectRatio="none"
-          className="absolute top-0 left-0 right-0 z-30 h-[42%] w-full origin-top drop-shadow-sm"
-          initial={false}
-          animate={{ rotateX: opened ? 180 : 0 }}
-          transition={{ duration: 0.6 }}
-          style={{ backgroundColor: `${card.cardColor}bb`, backfaceVisibility: 'hidden' }}
-        >
-          <polygon points="0,0 50,40 100,0" fill="hsl(var(--foreground) / 0.08)" />
-        </motion.svg>
-
-        <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
-          className={`absolute inset-0 z-20 h-full w-full transition-opacity duration-300 ${opened ? 'opacity-0' : 'opacity-100'}`}
-        >
-          <polygon points="0,0 50,55 0,100" fill="hsl(var(--foreground) / 0.06)" />
-          <polygon points="100,0 50,55 100,100" fill="hsl(var(--foreground) / 0.06)" />
-          <polygon points="0,100 50,55 100,100" fill="hsl(var(--foreground) / 0.12)" />
-          <path d="M0 0 50 55 100 0 M0 100 50 55 100 100" fill="none" stroke="hsl(var(--foreground) / 0.12)" strokeWidth="1" />
-        </svg>
-
-        {!opened && (
-          <div className={`absolute z-40 left-1/2 -translate-x-1/2 rounded-full bg-primary/80 text-background shadow ${mini ? 'top-7 px-1 text-[6px]' : 'top-[30%] px-2 py-1 text-[9px]'}`}>
-            ♡
-          </div>
-        )}
-
-        <motion.div
-          className={`absolute bottom-1 left-0 right-0 z-40 text-center font-body text-foreground/45 ${mini ? 'text-[6px]' : 'text-[9px]'}`}
+          className="absolute inset-0 z-[35] h-full w-full"
           animate={{ opacity: opened ? 0 : 1 }}
+          transition={{ duration: 0.2 }}
+          aria-hidden="true"
         >
-          tap to open
+          <defs>
+            <linearGradient id={`${gradientId}-cord`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#fff0bd" />
+              <stop offset="55%" stopColor="#c99b52" />
+              <stop offset="100%" stopColor="#f4d899" />
+            </linearGradient>
+          </defs>
+          <path d="M5 52.5H95 M50 4V96" fill="none" stroke="#47213a" strokeOpacity=".44" strokeWidth="1.6" />
+          <path d="M5 51.8H95 M50 4V96" fill="none" stroke={`url(#${gradientId}-cord)`} strokeWidth=".8" />
+          <path d="M5 51.3H95 M50 4V96" fill="none" stroke="#fff4d6" strokeOpacity=".65" strokeWidth=".22" />
+        </motion.svg>
+      )}
+
+      {!mini && (
+        <motion.div
+          className="absolute left-1/2 top-[52%] z-40 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-[#f1d18a] shadow-[0_3px_8px_hsl(0_0%_0%_/_0.4)]"
+          style={{
+            background: 'radial-gradient(circle at 34% 28%, #f6a0a3 0%, #d5687c 48%, #9f3f5b 100%)',
+            boxShadow: '0 2px 6px hsl(0 0% 0% / 0.45), inset 0 1px 2px hsl(0 0% 100% / 0.5)',
+          }}
+          animate={{ scale: opened ? 0.65 : 1, opacity: opened ? 0 : 1 }}
+          transition={{ duration: 0.2 }}
+          aria-hidden="true"
+        >
+          <span className="font-display text-xl leading-none text-[#ffe3b0] drop-shadow">✿</span>
         </motion.div>
-      </div>
+      )}
+
+      {!opened && !mini && (
+        <div className="pointer-events-none absolute bottom-2 left-0 right-0 z-40 text-center font-body text-[9px] text-white/65">
+          tap to open
+        </div>
+      )}
     </div>
   );
 };
@@ -247,11 +328,12 @@ export const CardStylePreview = ({ style, selected, onClick }: {
     ),
     envelope: (
       <div className="h-16 flex items-center justify-center">
-        <div className="bg-card border border-foreground/10 w-16 h-10 rounded-md relative overflow-hidden">
+        <div className="w-16 h-10 rounded-sm relative overflow-hidden shadow-md" style={{ background: 'linear-gradient(145deg, #a54f68, #6d2d49)' }}>
           <svg viewBox="0 0 100 50" className="absolute inset-0 w-full h-full">
-            <polygon points="0,0 50,30 100,0" fill="currentColor" className="text-foreground/5" />
+            <polygon points="0,0 50,30 100,0" fill="#f4b9a2" fillOpacity=".28" />
+            <path d="M0 0 50 30 100 0" fill="none" stroke="#f8c5ac" strokeOpacity=".55" strokeWidth="2" />
           </svg>
-          <div className="absolute bottom-1 left-1 right-1 h-3 bg-foreground/5 rounded-sm" />
+          <div className="absolute left-1/2 top-[55%] h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#f1d18a] bg-[#d5687c] shadow-sm" />
         </div>
       </div>
     ),
