@@ -107,7 +107,7 @@ const Index = () => {
     return (
       <>
         <Watermark />
-        <ReceiverExperience card={card} onReset={handleReset} shareUrl={shareUrl} />
+        <ReceiverExperience card={card} onReset={handleReset} shareUrl={shareUrl} enableMelody />
       </>
     );
   }
