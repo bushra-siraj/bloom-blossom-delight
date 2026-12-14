@@ -310,12 +310,20 @@ export const CardStylePreview = ({ style, selected, onClick }: {
     ),
     envelope: (
       <div className="h-16 flex items-center justify-center">
-        <div className="w-16 h-10 rounded-sm relative overflow-hidden shadow-md" style={{ background: 'linear-gradient(145deg, #a54f68, #6d2d49)' }}>
-          <svg viewBox="0 0 100 50" className="absolute inset-0 w-full h-full">
-            <polygon points="0,0 50,30 100,0" fill="#f4b9a2" fillOpacity=".28" />
-            <path d="M0 0 50 30 100 0" fill="none" stroke="#f8c5ac" strokeOpacity=".55" strokeWidth="2" />
+        <div className="relative h-10 w-16 overflow-hidden rounded-sm shadow-md" style={{ background: 'linear-gradient(145deg, #a54f68, #6d2d49)' }}>
+          <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
+            <polygon points="0,0 50,53 0,100" fill="#f4b9a2" fillOpacity=".18" />
+            <polygon points="100,0 50,53 100,100" fill="#3b1830" fillOpacity=".16" />
+            <polygon points="0,100 50,53 100,100" fill="#54213f" fillOpacity=".22" />
+            <path d="M0 0 50 53 100 0 M0 100 50 53 100 100" fill="none" stroke="#f8c5ac" strokeOpacity=".55" strokeWidth="2" />
           </svg>
-          <div className="absolute left-1/2 top-[55%] h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#f1d18a] bg-[#d5687c] shadow-sm" />
+          <svg viewBox="0 0 100 56" className="absolute left-0 top-0 h-[56%] w-full drop-shadow-sm">
+            <polygon points="0,0 100,0 50,56" fill="#a94f68" />
+            <path d="M1 1 50 55 99 1" fill="none" stroke="#f4c3ac" strokeOpacity=".55" strokeWidth="2" />
+          </svg>
+          <div className="absolute inset-0 z-10 grid place-items-center">
+            <div className="h-3 w-3 rounded-full border border-[#f1d18a] bg-[#d5687c] shadow-sm" />
+          </div>
         </div>
       </div>
     ),
