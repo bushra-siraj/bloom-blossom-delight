@@ -155,7 +155,7 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
       </div>
 
       <motion.div
-        className="absolute inset-x-[8%] top-[7%] z-10 flex items-center justify-center rounded-[3px] border border-white/25 p-3 shadow-xl"
+        className="absolute inset-x-[8%] top-[7%] z-[45] flex items-center justify-center rounded-[3px] border border-white/25 p-3 shadow-xl"
         style={{
           height: '82%',
           backgroundColor: card.cardColor,
@@ -213,39 +213,21 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
       </motion.svg>
 
       {!mini && (
-        <motion.svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          className="absolute inset-0 z-[35] h-full w-full"
+        <motion.div
+          className="absolute inset-0 z-40 grid place-items-center"
           animate={{ opacity: opened ? 0 : 1 }}
           transition={{ duration: 0.2 }}
           aria-hidden="true"
         >
-          <defs>
-            <linearGradient id={`${gradientId}-cord`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#fff0bd" />
-              <stop offset="55%" stopColor="#c99b52" />
-              <stop offset="100%" stopColor="#f4d899" />
-            </linearGradient>
-          </defs>
-          <path d="M5 52.5H95 M50 4V96" fill="none" stroke="#47213a" strokeOpacity=".44" strokeWidth="1.6" />
-          <path d="M5 51.8H95 M50 4V96" fill="none" stroke={`url(#${gradientId}-cord)`} strokeWidth=".8" />
-          <path d="M5 51.3H95 M50 4V96" fill="none" stroke="#fff4d6" strokeOpacity=".65" strokeWidth=".22" />
-        </motion.svg>
-      )}
-
-      {!mini && (
-        <motion.div
-          className="absolute left-1/2 top-[52%] z-40 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-[#f1d18a] shadow-[0_3px_8px_hsl(0_0%_0%_/_0.4)]"
-          style={{
-            background: 'radial-gradient(circle at 34% 28%, #f6a0a3 0%, #d5687c 48%, #9f3f5b 100%)',
-            boxShadow: '0 2px 6px hsl(0 0% 0% / 0.45), inset 0 1px 2px hsl(0 0% 100% / 0.5)',
-          }}
-          animate={{ scale: opened ? 0.65 : 1, opacity: opened ? 0 : 1 }}
-          transition={{ duration: 0.2 }}
-          aria-hidden="true"
-        >
-          <span className="font-display text-xl leading-none text-[#ffe3b0] drop-shadow">✿</span>
+          <div
+            className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#f1d18a] shadow-[0_3px_8px_hsl(0_0%_0%_/_0.4)]"
+            style={{
+              background: 'radial-gradient(circle at 34% 28%, #f6a0a3 0%, #d5687c 48%, #9f3f5b 100%)',
+              boxShadow: '0 2px 6px hsl(0 0% 0% / 0.45), inset 0 1px 2px hsl(0 0% 100% / 0.5)',
+            }}
+          >
+            <span className="font-display text-base leading-none text-[#ffe3b0] drop-shadow">✿</span>
+          </div>
         </motion.div>
       )}
 
