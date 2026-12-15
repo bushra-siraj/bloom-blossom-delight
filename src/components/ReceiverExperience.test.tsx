@@ -32,6 +32,20 @@ describe('ReceiverExperience', () => {
 });
 
 describe('MessageCardRenderer', () => {
+  it('tints the envelope letter paper with the selected color', () => {
+    const selectedColor = '#f4cb92';
+    const { container, rerender } = render(
+      <MessageCardRenderer card={{ ...defaultCard, cardColor: selectedColor }} mini />,
+    );
+
+    const paper = container.querySelector<HTMLElement>('[data-envelope-paper]');
+    const selectedPaperColor = paper?.style.backgroundColor;
+    expect(paper?.style.clipPath).toContain('polygon');
+
+    rerender(<MessageCardRenderer card={{ ...defaultCard, cardColor: '#4f81d4' }} mini />);
+    expect(paper?.style.backgroundColor).not.toBe(selectedPaperColor);
+  });
+
   it('shows the mark with a contrasting black or white outline', () => {
     const { container, rerender } = render(
       <MessageCardRenderer card={{ ...defaultCard, cardStyle: 'classic', cardColor: '#111111' }} mini />,

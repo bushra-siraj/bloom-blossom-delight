@@ -57,6 +57,18 @@ const cardMarkOutline = (color: string) => {
   return whiteContrast > blackContrast ? '#fff' : '#000';
 };
 
+const agedPaperColor = (color: string) => {
+  if (!/^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(color)) return color;
+  const hex = color.length === 4
+    ? color.slice(1).split('').map(channel => channel + channel).join('')
+    : color.slice(1);
+  const cardChannels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16));
+  const parchmentChannels = [232, 199, 143];
+  return `#${cardChannels.map((channel, index) =>
+    Math.round(channel * 0.45 + parchmentChannels[index] * 0.55).toString(16).padStart(2, '0')
+  ).join('')}`;
+};
+
 const Msg = ({ card, mini, expanded = false, surfaceColor }: {
   card: BloomCard;
   mini: boolean;
@@ -136,6 +148,7 @@ const PolaroidCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
 const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: boolean; expanded?: boolean }) => {
   const [opened, setOpened] = useState(false);
   const gradientId = `envelope-${useId().replace(/:/g, '')}`;
+  const paperColor = agedPaperColor(card.cardColor);
 
   return (
     <div
@@ -164,22 +177,45 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
       </div>
 
       <motion.div
-        className="absolute inset-x-[8%] top-[7%] z-[45] flex items-center justify-center rounded-[3px] border border-white/25 p-3 shadow-xl"
+        data-envelope-paper
+        className="absolute z-[45] flex items-center justify-center p-3"
         style={{
-          height: '82%',
-          backgroundColor: card.cardColor,
-          boxShadow: '0 10px 24px hsl(0 0% 0% / 0.28), inset 0 1px 0 hsl(0 0% 100% / 0.3)',
+          left: '19%',
+          top: '-24%',
+          width: '62%',
+          height: '145%',
+          maxHeight: '55vh',
+          backgroundColor: paperColor,
+          clipPath: 'polygon(1% 2%, 5% 1%, 3% 6%, 2% 15%, 4% 24%, 2% 34%, 3% 45%, 1% 56%, 3% 67%, 2% 79%, 4% 90%, 2% 97%, 12% 98%, 22% 96%, 32% 100%, 43% 97%, 54% 100%, 65% 97%, 76% 99%, 87% 96%, 98% 98%, 97% 88%, 99% 77%, 97% 66%, 99% 55%, 97% 44%, 99% 33%, 97% 22%, 99% 12%, 96% 3%, 86% 2%, 75% 4%, 64% 1%, 53% 3%, 42% 1%, 31% 4%, 20% 1%, 10% 3%)',
+          filter: 'drop-shadow(0 10px 12px hsl(0 0% 0% / 0.35))',
         }}
         initial={false}
         animate={{
-          y: opened ? '-24%' : '12%',
+          y: opened ? '-12%' : '12%',
           opacity: opened ? 1 : 0,
-          scale: opened ? 1 : 0.96,
+          scale: opened ? 1 : 0.92,
         }}
         transition={{ duration: 0.65, delay: opened ? 0.18 : 0, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="w-full">
-          <Msg card={card} mini={mini} expanded={expanded} surfaceColor={card.cardColor} />
+        <div className="relative h-full w-full overflow-hidden">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage: [
+                'radial-gradient(ellipse at 2% 4%, hsl(24 50% 12% / 0.72), transparent 16%)',
+                'radial-gradient(ellipse at 98% 8%, hsl(24 50% 12% / 0.58), transparent 18%)',
+                'radial-gradient(ellipse at 1% 96%, hsl(24 50% 12% / 0.62), transparent 19%)',
+                'radial-gradient(ellipse at 99% 94%, hsl(24 50% 12% / 0.68), transparent 17%)',
+                'linear-gradient(90deg, hsl(24 50% 12% / 0.34), transparent 9%, transparent 91%, hsl(24 50% 12% / 0.32))',
+                'repeating-linear-gradient(0deg, hsl(32 55% 78% / 0.07) 0 1px, transparent 1px 4px)',
+              ].join(', '),
+              mixBlendMode: 'multiply',
+              opacity: 0.9,
+            }}
+          />
+          <div className="relative h-full overflow-y-auto px-1 py-3">
+            <Msg card={card} mini={mini} expanded={expanded} surfaceColor={paperColor} />
+          </div>
         </div>
       </motion.div>
 
