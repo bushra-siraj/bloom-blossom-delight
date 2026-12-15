@@ -48,6 +48,15 @@ const hexLuminance = (color: string) => {
   return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
 };
 
+const cardMarkOutline = (color: string) => {
+  const luminance = hexLuminance(color);
+  if (luminance === null) return '#fff';
+
+  const blackContrast = (luminance + 0.05) / 0.05;
+  const whiteContrast = 1.05 / (luminance + 0.05);
+  return whiteContrast > blackContrast ? '#fff' : '#000';
+};
+
 const Msg = ({ card, mini, expanded = false, surfaceColor }: {
   card: BloomCard;
   mini: boolean;
@@ -254,7 +263,11 @@ const ClassicCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: 
         className={`relative border border-foreground/10 ${mini ? 'rounded-lg p-2' : 'rounded-xl p-5'}`}
         style={{ backgroundColor: `${card.cardColor}dd`, minHeight: mini ? '80px' : '140px' }}
       >
-        <span aria-hidden="true" className={`absolute right-2 top-2 text-primary/70 leading-none ${mini ? 'text-[9px]' : 'text-sm'}`}>
+        <span
+          aria-hidden="true"
+          className={`absolute right-2 top-2 text-primary/70 leading-none ${mini ? 'text-[9px]' : 'text-sm'}`}
+          style={{ WebkitTextStroke: `0.75px ${cardMarkOutline(card.cardColor)}` }}
+        >
           ㅤꨄ︎
         </span>
         <AnimatePresence>
@@ -277,7 +290,11 @@ const ClassicCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: 
         animate={{ rotateY: isOpen ? -170 : 0 }}
         transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
       >
-        <span aria-hidden="true" className={`absolute right-2 top-2 text-primary/70 leading-none ${mini ? 'text-[9px]' : 'text-sm'}`}>
+        <span
+          aria-hidden="true"
+          className={`absolute right-2 top-2 text-primary/70 leading-none ${mini ? 'text-[9px]' : 'text-sm'}`}
+          style={{ WebkitTextStroke: `0.75px ${cardMarkOutline(card.cardColor)}` }}
+        >
           ㅤꨄ︎
         </span>
         <div className="flex flex-col items-center justify-center h-full gap-1.5">

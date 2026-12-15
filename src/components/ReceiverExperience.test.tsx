@@ -32,11 +32,22 @@ describe('ReceiverExperience', () => {
 });
 
 describe('MessageCardRenderer', () => {
-  it('shows the personal mark on classic cards', () => {
-    const { container } = render(
-      <MessageCardRenderer card={{ ...defaultCard, cardStyle: 'classic' }} mini />,
+  it('shows the mark with a contrasting black or white outline', () => {
+    const { container, rerender } = render(
+      <MessageCardRenderer card={{ ...defaultCard, cardStyle: 'classic', cardColor: '#111111' }} mini />,
     );
-
     expect(container.textContent).toContain('ㅤꨄ︎');
+    const marks = [...container.querySelectorAll('span')].filter(span => span.textContent === 'ㅤꨄ︎');
+    expect(marks).toHaveLength(2);
+    const getOutlineColors = () => [...container.querySelectorAll('span')]
+      .filter(span => span.textContent === 'ㅤꨄ︎')
+      .map(mark => mark.style.WebkitTextStroke);
+
+    expect(getOutlineColors()).toEqual(['0.75px #fff', '0.75px #fff']);
+
+    rerender(
+      <MessageCardRenderer card={{ ...defaultCard, cardStyle: 'classic', cardColor: '#ffffff' }} mini />,
+    );
+    expect(getOutlineColors()).toEqual(['0.75px #000', '0.75px #000']);
   });
 });
