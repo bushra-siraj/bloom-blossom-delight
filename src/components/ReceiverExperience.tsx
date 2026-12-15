@@ -58,16 +58,21 @@ export const ReceiverExperience = ({ card, onReset, shareUrl, enableMelody = fal
       melodyRef.current = null;
       setMusicPlaying(false);
     };
+    const stopPlaybackWhenHidden = () => {
+      if (document.visibilityState === 'hidden') stopPlayback();
+    };
 
     window.addEventListener('pointerdown', retryPlayback);
     window.addEventListener('keydown', retryPlayback);
     window.addEventListener('pagehide', stopPlayback);
+    document.addEventListener('visibilitychange', stopPlaybackWhenHidden);
     startPlayback();
 
     return () => {
       active = false;
       removeInteractionListeners();
       window.removeEventListener('pagehide', stopPlayback);
+      document.removeEventListener('visibilitychange', stopPlaybackWhenHidden);
       melodyRef.current?.stop();
       melodyRef.current = null;
     };

@@ -251,9 +251,12 @@ const ClassicCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: 
       onClick={() => !isOpen && setIsOpen(true)}
     >
       <div
-        className={`border border-foreground/10 ${mini ? 'rounded-lg p-2' : 'rounded-xl p-5'}`}
+        className={`relative border border-foreground/10 ${mini ? 'rounded-lg p-2' : 'rounded-xl p-5'}`}
         style={{ backgroundColor: `${card.cardColor}dd`, minHeight: mini ? '80px' : '140px' }}
       >
+        <span aria-hidden="true" className={`absolute right-2 top-2 text-primary/70 leading-none ${mini ? 'text-[9px]' : 'text-sm'}`}>
+          ㅤꨄ︎
+        </span>
         <AnimatePresence>
           {isOpen && (
             <motion.div
@@ -274,6 +277,9 @@ const ClassicCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: 
         animate={{ rotateY: isOpen ? -170 : 0 }}
         transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
       >
+        <span aria-hidden="true" className={`absolute right-2 top-2 text-primary/70 leading-none ${mini ? 'text-[9px]' : 'text-sm'}`}>
+          ㅤꨄ︎
+        </span>
         <div className="flex flex-col items-center justify-center h-full gap-1.5">
           <DecoRow card={card} size={mini ? 20 : 32} />
           <p className={`font-display italic text-foreground/50 ${mini ? 'text-[9px]' : 'text-xs'}`}>
@@ -333,6 +339,7 @@ export const CardStylePreview = ({ style, selected, onClick }: {
           <div className="absolute inset-0 bg-card border border-foreground/10 rounded-md" />
           <div className="absolute inset-0 bg-card border border-foreground/10 rounded-md origin-left"
             style={{ transform: 'rotateY(-30deg)', backfaceVisibility: 'hidden' }}>
+            <span aria-hidden="true" className="absolute right-1 top-1 text-primary/70 text-[5px] leading-none">ㅤꨄ︎</span>
             <div className="flex items-center justify-center h-full">
               <span className="text-foreground/25 text-[7px]">♡</span>
             </div>
