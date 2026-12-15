@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useId, useState } from 'react';
 import { DecorationSVG } from '../DecorationSVG';
+import { FlowerSVG } from '../FlowerSVG';
 import type { BloomCard, CardStyle, FontStyle } from '@/types/bloom';
 
 interface MessageCardRendererProps {
@@ -63,17 +64,18 @@ const agedPaperColor = (color: string) => {
     ? color.slice(1).split('').map(channel => channel + channel).join('')
     : color.slice(1);
   const cardChannels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16));
-  const parchmentChannels = [232, 199, 143];
+  const parchmentChannels = [224, 197, 144];
   return `#${cardChannels.map((channel, index) =>
-    Math.round(channel * 0.45 + parchmentChannels[index] * 0.55).toString(16).padStart(2, '0')
+    Math.round(channel * 0.18 + parchmentChannels[index] * 0.82).toString(16).padStart(2, '0')
   ).join('')}`;
 };
 
-const Msg = ({ card, mini, expanded = false, surfaceColor }: {
+const Msg = ({ card, mini, expanded = false, surfaceColor, letterStyle = false }: {
   card: BloomCard;
   mini: boolean;
   expanded?: boolean;
   surfaceColor?: string;
+  letterStyle?: boolean;
 }) => {
   const preferredColor = card.fontColor || 'hsl(0 0% 15%)';
   const surfaceLuminance = surfaceColor ? hexLuminance(surfaceColor) : null;
@@ -89,29 +91,29 @@ const Msg = ({ card, mini, expanded = false, surfaceColor }: {
   const senderColor = card.fontColor ? textColor : 'hsl(0 0% 30%)';
 
   return (
-    <div className="text-center space-y-1.5">
-      <DecoRow card={card} size={mini ? 16 : 26} />
+    <div className={letterStyle ? 'text-left space-y-3' : 'text-center space-y-1.5'}>
+      {!letterStyle && <DecoRow card={card} size={mini ? 16 : 26} />}
       <p
-        className={`leading-relaxed ${mini ? 'text-[10px]' : 'text-sm'} ${fontClasses(card.fontStyle)} ${!mini && !expanded ? 'max-h-36 overflow-y-auto' : ''} whitespace-pre-wrap break-words`}
+        className={`${letterStyle ? 'leading-[1.55]' : 'leading-relaxed'} ${fontClasses(card.fontStyle)} ${mini ? 'text-[10px]' : letterStyle ? 'text-lg' : 'text-sm'} ${!mini && !expanded && !letterStyle ? 'max-h-36 overflow-y-auto' : ''} whitespace-pre-wrap break-words`}
         style={{
           color: textColor,
-          textShadow: '0 1px 3px hsl(0 0% 100% / 0.5)',
+          textShadow: letterStyle ? 'none' : '0 1px 3px hsl(0 0% 100% / 0.5)',
         }}
       >
         {card.message || 'Your message...'}
       </p>
       {card.senderName && (
         <p
-          className={`font-body ${mini ? 'text-[8px]' : 'text-xs'}`}
+          className={`${fontClasses(card.fontStyle)} ${mini ? 'text-[8px]' : letterStyle ? 'text-base' : 'text-xs'}`}
           style={{
             color: senderColor,
-            textShadow: '0 1px 2px hsl(0 0% 100% / 0.4)',
+            textShadow: letterStyle ? 'none' : '0 1px 2px hsl(0 0% 100% / 0.4)',
           }}
         >
           — {card.senderName}
         </p>
       )}
-      <DecoRow card={card} size={mini ? 12 : 18} />
+      {!letterStyle && <DecoRow card={card} size={mini ? 12 : 18} />}
     </div>
   );
 };
@@ -178,43 +180,51 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
 
       <motion.div
         data-envelope-paper
-        className="absolute z-[45] flex items-center justify-center p-3"
+        className="absolute z-[45] overflow-hidden border border-[#8b6a45]/25"
         style={{
-          left: '19%',
-          top: '-24%',
-          width: '62%',
-          height: '145%',
-          maxHeight: '55vh',
+          left: '5%',
+          top: '50%',
+          width: '90%',
+          maxHeight: mini ? undefined : 'min(58vh, 560px)',
           backgroundColor: paperColor,
           clipPath: 'polygon(1% 2%, 5% 1%, 3% 6%, 2% 15%, 4% 24%, 2% 34%, 3% 45%, 1% 56%, 3% 67%, 2% 79%, 4% 90%, 2% 97%, 12% 98%, 22% 96%, 32% 100%, 43% 97%, 54% 100%, 65% 97%, 76% 99%, 87% 96%, 98% 98%, 97% 88%, 99% 77%, 97% 66%, 99% 55%, 97% 44%, 99% 33%, 97% 22%, 99% 12%, 96% 3%, 86% 2%, 75% 4%, 64% 1%, 53% 3%, 42% 1%, 31% 4%, 20% 1%, 10% 3%)',
-          filter: 'drop-shadow(0 10px 12px hsl(0 0% 0% / 0.35))',
+          filter: 'drop-shadow(0 8px 10px hsl(24 35% 12% / 0.24))',
         }}
         initial={false}
         animate={{
-          y: opened ? '-12%' : '12%',
+          y: opened ? '-50%' : '-45%',
           opacity: opened ? 1 : 0,
           scale: opened ? 1 : 0.92,
         }}
         transition={{ duration: 0.65, delay: opened ? 0.18 : 0, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="relative h-full w-full overflow-hidden">
+        <div
+          className="relative w-full overflow-y-auto px-5 py-5"
+          style={{
+            minHeight: mini ? undefined : '160px',
+            maxHeight: mini ? undefined : 'min(58vh, 560px)',
+          }}
+        >
           <div
+            data-paper-lines
             className="pointer-events-none absolute inset-0"
             style={{
-              backgroundImage: [
-                'radial-gradient(ellipse at 2% 4%, hsl(24 50% 12% / 0.72), transparent 16%)',
-                'radial-gradient(ellipse at 98% 8%, hsl(24 50% 12% / 0.58), transparent 18%)',
-                'radial-gradient(ellipse at 1% 96%, hsl(24 50% 12% / 0.62), transparent 19%)',
-                'radial-gradient(ellipse at 99% 94%, hsl(24 50% 12% / 0.68), transparent 17%)',
-                'linear-gradient(90deg, hsl(24 50% 12% / 0.34), transparent 9%, transparent 91%, hsl(24 50% 12% / 0.32))',
-                'repeating-linear-gradient(0deg, hsl(32 55% 78% / 0.07) 0 1px, transparent 1px 4px)',
-              ].join(', '),
+              backgroundImage: 'repeating-linear-gradient(0deg, rgba(115, 81, 41, 0.07) 0 1px, transparent 1px 5px)',
               mixBlendMode: 'multiply',
-              opacity: 0.9,
+              opacity: 0.7,
             }}
           />
-          <div className="relative h-full overflow-y-auto px-1 py-3">
-            <Msg card={card} mini={mini} expanded={expanded} surfaceColor={paperColor} />
+          <div data-envelope-flower className="absolute right-4 top-3 z-10">
+            <FlowerSVG
+              type={card.flowerType}
+              color={card.flowerColor}
+              leafStyle={card.leafStyle}
+              size={18}
+              customPetalColor={card.petalColor !== '#e8729a' ? card.petalColor : undefined}
+            />
+          </div>
+          <div data-envelope-letter-content className="relative pt-3 text-left">
+            <Msg card={card} mini={mini} expanded={expanded} surfaceColor={paperColor} letterStyle />
           </div>
         </div>
       </motion.div>

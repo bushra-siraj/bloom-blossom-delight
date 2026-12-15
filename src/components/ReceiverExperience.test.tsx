@@ -46,6 +46,28 @@ describe('MessageCardRenderer', () => {
     expect(paper?.style.backgroundColor).not.toBe(selectedPaperColor);
   });
 
+  it('sizes the envelope letter from its message and respects the selected font and flower', () => {
+    const message = 'A little note, just for you.';
+    const { container } = render(
+      <MessageCardRenderer card={{ ...defaultCard, message, fontStyle: 'modern', flowerType: 'daisy' }} />,
+    );
+
+    const paper = container.querySelector<HTMLElement>('[data-envelope-paper]');
+    const letterContent = container.querySelector<HTMLElement>('[data-envelope-letter-content]');
+    const messageText = container.querySelector('p.font-body.tracking-wide');
+    const texture = paper?.querySelector<HTMLElement>('[data-paper-lines]');
+    const flower = container.querySelector('[data-envelope-flower] svg');
+
+    expect(paper?.style.height).toBe('');
+    expect(paper?.style.backgroundImage).toBe('');
+    expect(letterContent?.textContent).toContain(message);
+    expect(letterContent?.className).toContain('text-left');
+    expect(messageText).not.toBeNull();
+    expect(texture).not.toBeNull();
+    expect(flower).not.toBeNull();
+    expect(container.textContent).not.toContain('🌸');
+  });
+
   it('shows the mark with a contrasting black or white outline', () => {
     const { container, rerender } = render(
       <MessageCardRenderer card={{ ...defaultCard, cardStyle: 'classic', cardColor: '#111111' }} mini />,
