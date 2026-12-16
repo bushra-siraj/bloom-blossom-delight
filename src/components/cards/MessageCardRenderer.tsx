@@ -26,7 +26,7 @@ export const MessageCardRenderer = ({ card, mini = false, expanded = false }: Me
 const fontClasses = (font: FontStyle) => {
   switch (font) {
     case 'romantic': return 'font-display italic';
-    case 'handwritten': return 'font-handwritten';
+    case 'handwritten': return 'font-body';
     case 'modern': return 'font-body font-semibold tracking-wide';
   }
 };
@@ -57,27 +57,49 @@ const cardMarkOutline = (color: string) => {
   return whiteContrast > blackContrast ? '#fff' : '#000';
 };
 
-const Msg = ({ card, mini, expanded = false, letterStyle = false }: {
+const Msg = ({ card, mini, expanded = false, surfaceColor, letterStyle = false }: {
   card: BloomCard;
   mini: boolean;
   expanded?: boolean;
+  surfaceColor?: string;
   letterStyle?: boolean;
 }) => {
-  const textColor = card.fontColor || 'hsl(0 0% 15%)';
+  const preferredColor = card.fontColor || 'hsl(0 0% 15%)';
+  const surfaceLuminance = !letterStyle && surfaceColor ? hexLuminance(surfaceColor) : null;
+  const textLuminance = hexLuminance(preferredColor);
+  const contrast = surfaceLuminance !== null && textLuminance !== null
+    ? (Math.max(surfaceLuminance, textLuminance) + 0.05) / (Math.min(surfaceLuminance, textLuminance) + 0.05)
+    : Infinity;
+  const contrastTextColor = contrast >= 4.5
+    ? preferredColor
+    : surfaceLuminance !== null
+      ? surfaceLuminance < 0.18 ? '#fff8ef' : '#1a1a26'
+      : preferredColor;
+  const textColor = letterStyle ? preferredColor : contrastTextColor;
+  const senderColor = card.fontColor ? textColor : 'hsl(0 0% 30%)';
+  const selectedFontClass = letterStyle && card.fontStyle === 'handwritten'
+    ? 'font-handwritten'
+    : fontClasses(card.fontStyle);
 
   return (
     <div className={letterStyle ? 'text-left space-y-3' : 'text-center space-y-1.5'}>
       {!letterStyle && <DecoRow card={card} size={mini ? 16 : 26} />}
       <p
-        className={`${letterStyle ? 'leading-[1.55]' : 'leading-relaxed'} ${fontClasses(card.fontStyle)} ${mini ? 'text-[10px]' : letterStyle ? 'text-lg' : 'text-sm'} ${!mini && !expanded && !letterStyle ? 'max-h-36 overflow-y-auto' : ''} whitespace-pre-wrap break-words`}
-        style={{ color: textColor }}
+        className={`${letterStyle ? 'leading-[1.55]' : 'leading-relaxed'} ${selectedFontClass} ${mini ? 'text-[10px]' : letterStyle ? 'text-lg' : 'text-sm'} ${!mini && !expanded && !letterStyle ? 'max-h-36 overflow-y-auto' : ''} whitespace-pre-wrap break-words`}
+        style={{
+          color: textColor,
+          textShadow: letterStyle ? 'none' : '0 1px 3px hsl(0 0% 100% / 0.5)',
+        }}
       >
         {card.message || 'Your message...'}
       </p>
       {card.senderName && (
         <p
-          className={`${fontClasses(card.fontStyle)} ${mini ? 'text-[8px]' : letterStyle ? 'text-base' : 'text-xs'}`}
-          style={{ color: textColor }}
+          className={`${selectedFontClass} ${mini ? 'text-[8px]' : letterStyle ? 'text-base' : 'text-xs'}`}
+          style={{
+            color: senderColor,
+            textShadow: letterStyle ? 'none' : '0 1px 2px hsl(0 0% 100% / 0.4)',
+          }}
         >
           — {card.senderName}
         </p>
@@ -100,7 +122,7 @@ const PolaroidCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
     >
       <div
         className={`${mini ? 'h-16' : expanded ? 'min-h-[180px]' : 'h-45'} flex items-center justify-center ${expanded ? '' : 'overflow-hidden'}`}
-        style={{ backgroundColor: card.cardColor, borderRadius: '1px' }}
+        style={{ backgroundColor: `${card.cardColor}ee`, borderRadius: '1px' }}
       >
         <Msg card={{ ...card, fontStyle: card.fontStyle }} mini={mini} expanded={expanded} />
       </div>
@@ -202,7 +224,7 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
             }}
           />
           <div data-envelope-letter-content className="relative pt-3 pr-9 pb-9 text-left">
-            <Msg card={card} mini={mini} expanded={expanded} letterStyle />
+            <Msg card={card} mini={mini} expanded={expanded} surfaceColor={paperColor} letterStyle />
           </div>
           <svg
             data-envelope-flower
@@ -301,7 +323,7 @@ const ClassicCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: 
     >
       <div
         className={`relative border border-foreground/10 ${mini ? 'rounded-lg p-2' : 'rounded-xl p-5'}`}
-        style={{ backgroundColor: card.cardColor, minHeight: mini ? '80px' : '140px' }}
+        style={{ backgroundColor: `${card.cardColor}dd`, minHeight: mini ? '80px' : '140px' }}
       >
         <span
           aria-hidden="true"
@@ -325,7 +347,7 @@ const ClassicCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: 
 
       <motion.div
         className={`absolute inset-0 border border-foreground/10 origin-left ${mini ? 'rounded-lg' : 'rounded-xl'}`}
-        style={{ backgroundColor: card.cardColor, backfaceVisibility: 'hidden' }}
+        style={{ backgroundColor: `${card.cardColor}ee`, backfaceVisibility: 'hidden' }}
         initial={false}
         animate={{ rotateY: isOpen ? -170 : 0 }}
         transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
