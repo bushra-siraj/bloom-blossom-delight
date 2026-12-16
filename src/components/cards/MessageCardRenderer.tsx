@@ -33,7 +33,7 @@ const fontClasses = (font: FontStyle) => {
 
 const DecoRow = ({ card, size }: { card: BloomCard; size: number }) =>
   card.decoration !== 'none' ? (
-    <div className="flex justify-center">
+    <div data-card-decoration={card.decoration} className="flex justify-center">
       <DecorationSVG decoration={card.decoration} size={size} animate={false} />
     </div>
   ) : null;
@@ -83,7 +83,7 @@ const Msg = ({ card, mini, expanded = false, surfaceColor, letterStyle = false }
     <div className={letterStyle ? 'text-left space-y-3' : 'text-center space-y-1.5'}>
       <DecoRow card={card} size={mini ? 16 : 26} />
       <p
-        className={`${letterStyle ? 'leading-[1.55]' : 'leading-relaxed'} ${selectedFontClass} ${mini ? 'text-[10px]' : letterStyle ? 'text-lg' : 'text-sm'} ${!mini && !expanded && !letterStyle ? 'max-h-36 overflow-y-auto' : ''} whitespace-pre-wrap break-words`}
+        className={`${letterStyle ? 'leading-[1.55]' : 'leading-relaxed'} ${selectedFontClass} ${mini ? 'text-[10px]' : letterStyle ? 'text-lg' : 'text-sm'} ${!mini && !expanded ? 'max-h-36 overflow-y-auto' : ''} whitespace-pre-wrap break-words`}
         style={{
           color: textColor,
           textShadow: letterStyle ? 'none' : '0 1px 3px hsl(0 0% 100% / 0.5)',
@@ -126,7 +126,7 @@ const PolaroidCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
       </div>
       <div className={`text-center ${mini ? 'mt-1' : 'mt-2'}`}>
         <p className={`text-background/60 font-body ${mini ? 'text-[7px]' : 'text-[10px]'}`}>
-          with love ♥
+          with love ৻ꪆ
         </p>
       </div>
     </div>
@@ -175,7 +175,7 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
           left: '5%',
           top: '50%',
           width: '90%',
-          maxHeight: mini ? undefined : 'min(58vh, 560px)',
+          maxHeight: mini ? undefined : 'min(40vh, 420px)',
           backgroundColor: paperColor,
           clipPath: 'polygon(1% 2%, 5% 1%, 3% 6%, 2% 15%, 4% 24%, 2% 34%, 3% 45%, 1% 56%, 3% 67%, 2% 79%, 4% 90%, 2% 97%, 12% 98%, 22% 96%, 32% 100%, 43% 97%, 54% 100%, 65% 97%, 76% 99%, 87% 96%, 98% 98%, 97% 88%, 99% 77%, 97% 66%, 99% 55%, 97% 44%, 99% 33%, 97% 22%, 99% 12%, 96% 3%, 86% 2%, 75% 4%, 64% 1%, 53% 3%, 42% 1%, 31% 4%, 20% 1%, 10% 3%)',
           filter: 'drop-shadow(0 8px 10px hsl(24 35% 12% / 0.24))',
@@ -190,9 +190,10 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
       >
         <div
           className="relative w-full overflow-y-auto px-5 py-5"
+          data-envelope-scroll-container
           style={{
             minHeight: mini ? undefined : '160px',
-            maxHeight: mini ? undefined : 'min(58vh, 560px)',
+            maxHeight: mini ? undefined : 'min(40vh, 420px)',
           }}
         >
           <div

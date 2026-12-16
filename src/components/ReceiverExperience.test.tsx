@@ -32,6 +32,21 @@ describe('ReceiverExperience', () => {
 });
 
 describe('MessageCardRenderer', () => {
+  it.each(['bow', 'hearts', 'vines', 'sparkles'] as const)(
+    'shows the selected %s decoration on envelope letters',
+    decoration => {
+      const { container } = render(
+        <MessageCardRenderer card={{ ...defaultCard, cardStyle: 'envelope', decoration }} />,
+      );
+      const decorationElement = container.querySelector<HTMLElement>(
+        '[data-envelope-letter-content] [data-card-decoration]',
+      );
+
+      expect(decorationElement?.dataset.cardDecoration).toBe(decoration);
+      expect(decorationElement?.querySelector('svg')).not.toBeNull();
+    },
+  );
+
   it('uses the selected card color and card style', () => {
     const selectedColor = '#f4cb92';
     const { container, rerender } = render(
@@ -49,7 +64,7 @@ describe('MessageCardRenderer', () => {
     expect(container.querySelector('[data-envelope-paper]')).toBeNull();
   });
 
-  it('uses the selected font and font color, sizes the letter from its message, and adds subtle edge burns', () => {
+  it('keeps the decorated letter scrollable and adds subtle edge burns', () => {
     const message = 'A little note, just for you.';
     const fontColor = '#c23a72';
     const cardColor = '#397ac8';
@@ -58,6 +73,7 @@ describe('MessageCardRenderer', () => {
     );
 
     const paper = container.querySelector<HTMLElement>('[data-envelope-paper]');
+    const letterScroll = container.querySelector<HTMLElement>('[data-envelope-scroll-container]');
     const letterContent = container.querySelector<HTMLElement>('[data-envelope-letter-content]');
     const messageText = container.querySelector('p.font-modern.tracking-wide');
     const texture = paper?.querySelector<HTMLElement>('[data-paper-lines]');
@@ -65,11 +81,15 @@ describe('MessageCardRenderer', () => {
     const flower = container.querySelector('[data-envelope-flower]');
 
     expect(paper?.style.height).toBe('');
+    expect(paper?.style.maxHeight).toBe('min(40vh, 420px)');
     expect(paper?.style.backgroundColor).toBe('rgb(57, 122, 200)');
+    expect(letterScroll?.className).toContain('overflow-y-auto');
+    expect(letterScroll?.style.maxHeight).toBe('min(40vh, 420px)');
     expect(letterContent?.textContent).toContain(message);
     expect(letterContent?.className).toContain('text-left');
     expect(messageText).not.toBeNull();
-    expect(letterContent?.querySelector('svg')).not.toBeNull();
+    expect(messageText?.className).toContain('max-h-36');
+    expect(letterContent?.querySelector('div svg')).not.toBeNull();
     expect(messageText?.getAttribute('style')).toContain('rgb(194, 58, 114)');
     expect(texture).not.toBeNull();
     expect(burn).not.toBeNull();
@@ -88,7 +108,7 @@ describe('MessageCardRenderer', () => {
     );
 
     expect(container.querySelector('[data-card-style="polaroid"] p.font-handwritten')).not.toBeNull();
-    expect(container.textContent).toContain('with love ♥');
+    expect(container.textContent).toContain('with love ৻ꪆ');
 
     rerender(
       <MessageCardRenderer card={{ ...defaultCard, cardStyle: 'classic', fontStyle: 'handwritten' }} />,
