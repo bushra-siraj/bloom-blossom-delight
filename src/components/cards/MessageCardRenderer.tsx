@@ -1,7 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useId, useState } from 'react';
 import { DecorationSVG } from '../DecorationSVG';
-import { FlowerSVG } from '../FlowerSVG';
 import type { BloomCard, CardStyle, FontStyle } from '@/types/bloom';
 
 interface MessageCardRendererProps {
@@ -214,18 +213,24 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
               opacity: 0.7,
             }}
           />
-          <div data-envelope-flower className="absolute right-4 top-3 z-10">
-            <FlowerSVG
-              type={card.flowerType}
-              color={card.flowerColor}
-              leafStyle={card.leafStyle}
-              size={18}
-              customPetalColor={card.petalColor !== '#e8729a' ? card.petalColor : undefined}
-            />
-          </div>
-          <div data-envelope-letter-content className="relative pt-3 text-left">
+          <div data-envelope-letter-content className="relative pt-3 pr-9 pb-9 text-left">
             <Msg card={card} mini={mini} expanded={expanded} surfaceColor={paperColor} letterStyle />
           </div>
+          <svg
+            data-envelope-flower
+            className="pointer-events-none absolute bottom-5 right-5 z-10 h-10 w-8 opacity-55"
+            viewBox="0 0 40 56"
+            fill="none"
+            stroke="#60452f"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+            aria-hidden="true"
+          >
+            <path d="M20 52V27M20 42c-7-8-12-5-11-1 1 4 6 5 11 1Zm0 4c7-8 12-5 11-1-1 4-6 5-11 1Z" />
+            <path d="M20 9c-2-5-8-3-7 1-5-2-8 4-4 7-3 4 1 9 6 7 1 5 8 5 10 0 5 2 9-3 6-7 4-4 0-9-5-8-1-5-7-5-8 0Z" />
+            <circle cx="20" cy="17" r="2" fill="#60452f" stroke="none" />
+          </svg>
         </div>
       </motion.div>
 

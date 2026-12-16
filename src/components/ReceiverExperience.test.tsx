@@ -46,17 +46,17 @@ describe('MessageCardRenderer', () => {
     expect(paper?.style.backgroundColor).not.toBe(selectedPaperColor);
   });
 
-  it('sizes the envelope letter from its message and respects the selected font and flower', () => {
+  it('sizes the envelope letter from its message and keeps the selected font with a drawn flower accent', () => {
     const message = 'A little note, just for you.';
     const { container } = render(
-      <MessageCardRenderer card={{ ...defaultCard, message, fontStyle: 'modern', flowerType: 'daisy' }} />,
+      <MessageCardRenderer card={{ ...defaultCard, message, fontStyle: 'modern' }} />,
     );
 
     const paper = container.querySelector<HTMLElement>('[data-envelope-paper]');
     const letterContent = container.querySelector<HTMLElement>('[data-envelope-letter-content]');
     const messageText = container.querySelector('p.font-body.tracking-wide');
     const texture = paper?.querySelector<HTMLElement>('[data-paper-lines]');
-    const flower = container.querySelector('[data-envelope-flower] svg');
+    const flower = container.querySelector('[data-envelope-flower]');
 
     expect(paper?.style.height).toBe('');
     expect(paper?.style.backgroundImage).toBe('');
@@ -65,6 +65,8 @@ describe('MessageCardRenderer', () => {
     expect(messageText).not.toBeNull();
     expect(texture).not.toBeNull();
     expect(flower).not.toBeNull();
+    expect(flower?.tagName.toLowerCase()).toBe('svg');
+    expect(flower?.getAttribute('class')).toContain('bottom-5');
     expect(container.textContent).not.toContain('🌸');
   });
 
