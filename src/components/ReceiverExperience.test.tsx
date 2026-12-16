@@ -38,12 +38,12 @@ describe('MessageCardRenderer', () => {
       const { container } = render(
         <MessageCardRenderer card={{ ...defaultCard, cardStyle: 'envelope', decoration }} />,
       );
-      const decorationElement = container.querySelector<HTMLElement>(
+      const decorationElements = container.querySelectorAll<HTMLElement>(
         '[data-envelope-letter-content] [data-card-decoration]',
       );
 
-      expect(decorationElement?.dataset.cardDecoration).toBe(decoration);
-      expect(decorationElement?.querySelector('svg')).not.toBeNull();
+      expect([...decorationElements].map(element => element.dataset.cardDecoration)).toEqual([decoration, decoration]);
+      expect([...decorationElements].every(element => element.querySelector('svg'))).toBe(true);
     },
   );
 
@@ -65,7 +65,7 @@ describe('MessageCardRenderer', () => {
   });
 
   it('keeps the decorated letter scrollable and adds subtle edge burns', () => {
-    const message = 'A little note, just for you.';
+    const message = 'A little note, just for you. '.repeat(40);
     const fontColor = '#c23a72';
     const cardColor = '#397ac8';
     const { container, rerender } = render(
@@ -73,6 +73,8 @@ describe('MessageCardRenderer', () => {
     );
 
     const paper = container.querySelector<HTMLElement>('[data-envelope-paper]');
+    const envelope = container.querySelector<HTMLElement>('[data-card-style="envelope"]');
+    const frame = container.querySelector<HTMLElement>('[data-envelope-frame]');
     const letterScroll = container.querySelector<HTMLElement>('[data-envelope-scroll-container]');
     const letterContent = container.querySelector<HTMLElement>('[data-envelope-letter-content]');
     const messageText = container.querySelector('p.font-modern.tracking-wide');
@@ -83,12 +85,15 @@ describe('MessageCardRenderer', () => {
     expect(paper?.style.height).toBe('');
     expect(paper?.style.maxHeight).toBe('min(40vh, 420px)');
     expect(paper?.style.backgroundColor).toBe('rgb(57, 122, 200)');
+    expect(envelope?.firstElementChild?.hasAttribute('data-envelope-top-space')).toBe(true);
+    expect(frame?.style.aspectRatio).toBe('1.58');
+    expect(envelope?.lastElementChild?.hasAttribute('data-envelope-bottom-space')).toBe(true);
     expect(letterScroll?.className).toContain('overflow-y-auto');
     expect(letterScroll?.style.maxHeight).toBe('min(40vh, 420px)');
     expect(letterContent?.textContent).toContain(message);
     expect(letterContent?.className).toContain('text-left');
     expect(messageText).not.toBeNull();
-    expect(messageText?.className).toContain('max-h-36');
+    expect(messageText?.className).not.toContain('max-h-36');
     expect(letterContent?.querySelector('div svg')).not.toBeNull();
     expect(messageText?.getAttribute('style')).toContain('rgb(194, 58, 114)');
     expect(texture).not.toBeNull();

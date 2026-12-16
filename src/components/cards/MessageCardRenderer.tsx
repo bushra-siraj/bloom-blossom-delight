@@ -83,7 +83,7 @@ const Msg = ({ card, mini, expanded = false, surfaceColor, letterStyle = false }
     <div className={letterStyle ? 'text-left space-y-3' : 'text-center space-y-1.5'}>
       <DecoRow card={card} size={mini ? 16 : 26} />
       <p
-        className={`${letterStyle ? 'leading-[1.55]' : 'leading-relaxed'} ${selectedFontClass} ${mini ? 'text-[10px]' : letterStyle ? 'text-lg' : 'text-sm'} ${!mini && !expanded ? 'max-h-36 overflow-y-auto' : ''} whitespace-pre-wrap break-words`}
+        className={`${letterStyle ? 'leading-[1.55]' : 'leading-relaxed'} ${selectedFontClass} ${mini ? 'text-[10px]' : letterStyle ? 'text-lg' : 'text-sm'} ${!mini && !expanded && !letterStyle ? 'max-h-36 overflow-y-auto' : ''} whitespace-pre-wrap break-words`}
         style={{
           color: textColor,
           textShadow: letterStyle ? 'none' : '0 1px 3px hsl(0 0% 100% / 0.5)',
@@ -102,7 +102,7 @@ const Msg = ({ card, mini, expanded = false, surfaceColor, letterStyle = false }
           — {card.senderName}
         </p>
       )}
-      {!letterStyle && <DecoRow card={card} size={mini ? 12 : 18} />}
+      <DecoRow card={card} size={mini ? 12 : 18} />
     </div>
   );
 };
@@ -155,153 +155,173 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
           setOpened(true);
         }
       }}
-      style={{ aspectRatio: '1.58', minHeight: mini ? 108 : 190, perspective: '1000px' }}
     >
+      {/* Reserve space for the paper's maximum overhang around the fixed envelope frame. */}
+      {!mini && (
+        <div
+          data-envelope-top-space
+          aria-hidden="true"
+          style={{ height: 'max(0px, calc(min(20vh, 210px) - 95px + 12px))' }}
+        />
+      )}
       <div
-        className="absolute inset-0 overflow-hidden rounded-xl border border-white/15"
-        style={{
-          backgroundColor: paperColor,
-          backgroundImage: 'linear-gradient(145deg, rgba(255,255,255,0.12), rgba(0,0,0,0.16))',
-          boxShadow: '0 18px 38px hsl(0 0% 0% / 0.38), inset 0 1px 0 hsl(0 0% 100% / 0.24)',
-        }}
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_25%_10%,hsl(0_0%_100%_/_0.16),transparent_55%)]" />
-      </div>
-
-      <motion.div
-        data-envelope-paper
-        className="absolute z-[45] overflow-hidden border border-[#8b6a45]/25"
-        style={{
-          left: '5%',
-          top: '50%',
-          width: '90%',
-          maxHeight: mini ? undefined : 'min(40vh, 420px)',
-          backgroundColor: paperColor,
-          clipPath: 'polygon(1% 2%, 5% 1%, 3% 6%, 2% 15%, 4% 24%, 2% 34%, 3% 45%, 1% 56%, 3% 67%, 2% 79%, 4% 90%, 2% 97%, 12% 98%, 22% 96%, 32% 100%, 43% 97%, 54% 100%, 65% 97%, 76% 99%, 87% 96%, 98% 98%, 97% 88%, 99% 77%, 97% 66%, 99% 55%, 97% 44%, 99% 33%, 97% 22%, 99% 12%, 96% 3%, 86% 2%, 75% 4%, 64% 1%, 53% 3%, 42% 1%, 31% 4%, 20% 1%, 10% 3%)',
-          filter: 'drop-shadow(0 8px 10px hsl(24 35% 12% / 0.24))',
-        }}
-        initial={false}
-        animate={{
-          y: opened ? '-50%' : '-45%',
-          opacity: opened ? 1 : 0,
-          scale: opened ? 1 : 0.92,
-        }}
-        transition={{ duration: 0.65, delay: opened ? 0.18 : 0, ease: [0.22, 1, 0.36, 1] }}
+        data-envelope-frame
+        className="relative w-full"
+        style={{ aspectRatio: '1.58', minHeight: mini ? 108 : 190, perspective: '1000px' }}
       >
         <div
-          className="relative w-full overflow-y-auto px-5 py-5"
-          data-envelope-scroll-container
+          className="absolute inset-0 overflow-hidden rounded-xl border border-white/15"
           style={{
-            minHeight: mini ? undefined : '160px',
-            maxHeight: mini ? undefined : 'min(40vh, 420px)',
+            backgroundColor: paperColor,
+            backgroundImage: 'linear-gradient(145deg, rgba(255,255,255,0.12), rgba(0,0,0,0.16))',
+            boxShadow: '0 18px 38px hsl(0 0% 0% / 0.38), inset 0 1px 0 hsl(0 0% 100% / 0.24)',
           }}
         >
-          <div
-            data-paper-lines
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage: 'repeating-linear-gradient(0deg, rgba(115, 81, 41, 0.07) 0 1px, transparent 1px 5px)',
-              mixBlendMode: 'multiply',
-              opacity: 0.7,
-            }}
-          />
-          <div
-            data-paper-burn
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage: [
-                'radial-gradient(ellipse at 0% 0%, rgba(70, 38, 20, 0.22), transparent 16%)',
-                'radial-gradient(ellipse at 100% 0%, rgba(70, 38, 20, 0.18), transparent 15%)',
-                'radial-gradient(ellipse at 0% 100%, rgba(70, 38, 20, 0.2), transparent 17%)',
-                'radial-gradient(ellipse at 100% 100%, rgba(70, 38, 20, 0.22), transparent 16%)',
-                'linear-gradient(90deg, rgba(70, 38, 20, 0.08), transparent 7%, transparent 93%, rgba(70, 38, 20, 0.08))',
-                'linear-gradient(0deg, rgba(70, 38, 20, 0.08), transparent 5%, transparent 95%, rgba(70, 38, 20, 0.08))',
-              ].join(', '),
-              mixBlendMode: 'multiply',
-            }}
-          />
-          <div data-envelope-letter-content className="relative pt-3 pr-9 pb-9 text-left">
-            <Msg card={card} mini={mini} expanded={expanded} surfaceColor={paperColor} letterStyle />
-          </div>
-          <svg
-            data-envelope-flower
-            className="pointer-events-none absolute bottom-5 right-5 z-10 h-10 w-8 opacity-55"
-            viewBox="0 0 40 56"
-            fill="none"
-            stroke="#60452f"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.5"
-            aria-hidden="true"
-          >
-            <path d="M20 52V27M20 42c-7-8-12-5-11-1 1 4 6 5 11 1Zm0 4c7-8 12-5 11-1-1 4-6 5-11 1Z" />
-            <path d="M20 9c-2-5-8-3-7 1-5-2-8 4-4 7-3 4 1 9 6 7 1 5 8 5 10 0 5 2 9-3 6-7 4-4 0-9-5-8-1-5-7-5-8 0Z" />
-            <circle cx="20" cy="17" r="2" fill="#60452f" stroke="none" />
-          </svg>
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_25%_10%,hsl(0_0%_100%_/_0.16),transparent_55%)]" />
         </div>
-      </motion.div>
 
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        className="absolute inset-0 z-20 h-full w-full"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={`${gradientId}-fold`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fff" stopOpacity=".2" />
-            <stop offset="100%" stopColor="#000" stopOpacity=".12" />
-          </linearGradient>
-        </defs>
-        <polygon points="0,0 50,53 0,100" fill={`url(#${gradientId}-fold)`} />
-        <polygon points="100,0 50,53 100,100" fill={`url(#${gradientId}-fold)`} />
-        <polygon points="0,100 50,53 100,100" fill="#000" fillOpacity=".1" />
-        <path d="M0 0 50 53 100 0 M0 100 50 53 100 100" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth=".7" />
-      </svg>
-
-      <motion.svg
-        viewBox="0 0 100 56"
-        preserveAspectRatio="none"
-        className="absolute left-0 top-0 z-30 h-[56%] w-full origin-top drop-shadow-md"
-        initial={false}
-        animate={{ rotateX: opened ? 180 : 0 }}
-        transition={{ duration: 0.62, ease: [0.4, 0, 0.2, 1] }}
-        style={{ backfaceVisibility: 'hidden' }}
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={`${gradientId}-flap`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={card.cardColor} />
-            <stop offset="100%" stopColor="#000" stopOpacity=".2" />
-          </linearGradient>
-        </defs>
-        <polygon points="0,0 100,0 50,56" fill={`url(#${gradientId}-flap)`} />
-        <path d="M1 1 50 55 99 1" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth=".8" />
-      </motion.svg>
-
-      {!mini && (
         <motion.div
-          className="absolute inset-0 z-40 grid place-items-center"
-          animate={{ opacity: opened ? 0 : 1 }}
-          transition={{ duration: 0.2 }}
-          aria-hidden="true"
+          data-envelope-paper
+          className="absolute z-[45] overflow-hidden border border-[#8b6a45]/25"
+          style={{
+            left: '5%',
+            top: '50%',
+            width: '90%',
+            maxHeight: mini ? undefined : 'min(40vh, 420px)',
+            backgroundColor: paperColor,
+            clipPath: 'polygon(1% 2%, 5% 1%, 3% 6%, 2% 15%, 4% 24%, 2% 34%, 3% 45%, 1% 56%, 3% 67%, 2% 79%, 4% 90%, 2% 97%, 12% 98%, 22% 96%, 32% 100%, 43% 97%, 54% 100%, 65% 97%, 76% 99%, 87% 96%, 98% 98%, 97% 88%, 99% 77%, 97% 66%, 99% 55%, 97% 44%, 99% 33%, 97% 22%, 99% 12%, 96% 3%, 86% 2%, 75% 4%, 64% 1%, 53% 3%, 42% 1%, 31% 4%, 20% 1%, 10% 3%)',
+            filter: 'drop-shadow(0 8px 10px hsl(24 35% 12% / 0.24))',
+          }}
+          initial={false}
+          animate={{
+            y: opened ? '-50%' : '-45%',
+            opacity: opened ? 1 : 0,
+            scale: opened ? 1 : 0.92,
+          }}
+          transition={{ duration: 0.65, delay: opened ? 0.18 : 0, ease: [0.22, 1, 0.36, 1] }}
         >
           <div
-            className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#f1d18a] shadow-[0_3px_8px_hsl(0_0%_0%_/_0.4)]"
+            className="relative box-border w-full overflow-y-auto px-5 py-5"
+            data-envelope-scroll-container
             style={{
-              background: 'radial-gradient(circle at 34% 28%, #f6a0a3 0%, #d5687c 48%, #9f3f5b 100%)',
-              boxShadow: '0 2px 6px hsl(0 0% 0% / 0.45), inset 0 1px 2px hsl(0 0% 100% / 0.5)',
+              minHeight: mini ? undefined : '160px',
+              maxHeight: mini ? undefined : 'min(40vh, 420px)',
             }}
           >
-            <span className="font-display text-base leading-none text-[#ffe3b0] drop-shadow">✿</span>
+            <div
+              data-paper-lines
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage: 'repeating-linear-gradient(0deg, rgba(115, 81, 41, 0.07) 0 1px, transparent 1px 5px)',
+                mixBlendMode: 'multiply',
+                opacity: 0.7,
+              }}
+            />
+            <div
+              data-paper-burn
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage: [
+                  'radial-gradient(ellipse at 0% 0%, rgba(70, 38, 20, 0.22), transparent 16%)',
+                  'radial-gradient(ellipse at 100% 0%, rgba(70, 38, 20, 0.18), transparent 15%)',
+                  'radial-gradient(ellipse at 0% 100%, rgba(70, 38, 20, 0.2), transparent 17%)',
+                  'radial-gradient(ellipse at 100% 100%, rgba(70, 38, 20, 0.22), transparent 16%)',
+                  'linear-gradient(90deg, rgba(70, 38, 20, 0.08), transparent 7%, transparent 93%, rgba(70, 38, 20, 0.08))',
+                  'linear-gradient(0deg, rgba(70, 38, 20, 0.08), transparent 5%, transparent 95%, rgba(70, 38, 20, 0.08))',
+                ].join(', '),
+                mixBlendMode: 'multiply',
+              }}
+            />
+            <div data-envelope-letter-content className="relative pt-3 pr-9 pb-9 text-left">
+              <Msg card={card} mini={mini} expanded={expanded} surfaceColor={paperColor} letterStyle />
+            </div>
+            <svg
+              data-envelope-flower
+              className="pointer-events-none absolute bottom-5 right-5 z-10 h-10 w-8 opacity-55"
+              viewBox="0 0 40 56"
+              fill="none"
+              stroke="#60452f"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
+              <path d="M20 52V27M20 42c-7-8-12-5-11-1 1 4 6 5 11 1Zm0 4c7-8 12-5 11-1-1 4-6 5-11 1Z" />
+              <path d="M20 9c-2-5-8-3-7 1-5-2-8 4-4 7-3 4 1 9 6 7 1 5 8 5 10 0 5 2 9-3 6-7 4-4 0-9-5-8-1-5-7-5-8 0Z" />
+              <circle cx="20" cy="17" r="2" fill="#60452f" stroke="none" />
+            </svg>
           </div>
         </motion.div>
-      )}
 
-      {!opened && !mini && (
-        <div className="pointer-events-none absolute bottom-2 left-0 right-0 z-40 text-center font-body text-[9px] text-white/65">
-          tap to open
-        </div>
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="absolute inset-0 z-20 h-full w-full"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={`${gradientId}-fold`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fff" stopOpacity=".2" />
+              <stop offset="100%" stopColor="#000" stopOpacity=".12" />
+            </linearGradient>
+          </defs>
+          <polygon points="0,0 50,53 0,100" fill={`url(#${gradientId}-fold)`} />
+          <polygon points="100,0 50,53 100,100" fill={`url(#${gradientId}-fold)`} />
+          <polygon points="0,100 50,53 100,100" fill="#000" fillOpacity=".1" />
+          <path d="M0 0 50 53 100 0 M0 100 50 53 100 100" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth=".7" />
+        </svg>
+
+        <motion.svg
+          viewBox="0 0 100 56"
+          preserveAspectRatio="none"
+          className="absolute left-0 top-0 z-30 h-[56%] w-full origin-top drop-shadow-md"
+          initial={false}
+          animate={{ rotateX: opened ? 180 : 0 }}
+          transition={{ duration: 0.62, ease: [0.4, 0, 0.2, 1] }}
+          style={{ backfaceVisibility: 'hidden' }}
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={`${gradientId}-flap`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor={card.cardColor} />
+              <stop offset="100%" stopColor="#000" stopOpacity=".2" />
+            </linearGradient>
+          </defs>
+          <polygon points="0,0 100,0 50,56" fill={`url(#${gradientId}-flap)`} />
+          <path d="M1 1 50 55 99 1" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth=".8" />
+        </motion.svg>
+
+        {!mini && (
+          <motion.div
+            className="absolute inset-0 z-40 grid place-items-center"
+            animate={{ opacity: opened ? 0 : 1 }}
+            transition={{ duration: 0.2 }}
+            aria-hidden="true"
+          >
+            <div
+              className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#f1d18a] shadow-[0_3px_8px_hsl(0_0%_0%_/_0.4)]"
+              style={{
+                background: 'radial-gradient(circle at 34% 28%, #f6a0a3 0%, #d5687c 48%, #9f3f5b 100%)',
+                boxShadow: '0 2px 6px hsl(0 0% 0% / 0.45), inset 0 1px 2px hsl(0 0% 100% / 0.5)',
+              }}
+            >
+              <span className="font-display text-base leading-none text-[#ffe3b0] drop-shadow">✿</span>
+            </div>
+          </motion.div>
+        )}
+
+        {!opened && !mini && (
+          <div className="pointer-events-none absolute bottom-2 left-0 right-0 z-40 text-center font-body text-[9px] text-white/65">
+            tap to open
+          </div>
+        )}
+      </div>
+      {!mini && (
+        <div
+          data-envelope-bottom-space
+          aria-hidden="true"
+          style={{ height: 'max(0px, calc(min(22vh, 231px) - 95px))' }}
+        />
       )}
     </div>
   );
