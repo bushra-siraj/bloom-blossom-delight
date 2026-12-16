@@ -32,7 +32,7 @@ describe('ReceiverExperience', () => {
 });
 
 describe('MessageCardRenderer', () => {
-  it('tints the envelope letter paper with the selected color', () => {
+  it('uses the selected card color and card style', () => {
     const selectedColor = '#f4cb92';
     const { container, rerender } = render(
       <MessageCardRenderer card={{ ...defaultCard, cardColor: selectedColor }} mini />,
@@ -41,33 +41,44 @@ describe('MessageCardRenderer', () => {
     const paper = container.querySelector<HTMLElement>('[data-envelope-paper]');
     const selectedPaperColor = paper?.style.backgroundColor;
     expect(paper?.style.clipPath).toContain('polygon');
+    expect(container.querySelector('[data-card-style="envelope"]')).not.toBeNull();
+    expect(selectedPaperColor).toBe('rgb(244, 203, 146)');
 
-    rerender(<MessageCardRenderer card={{ ...defaultCard, cardColor: '#4f81d4' }} mini />);
-    expect(paper?.style.backgroundColor).not.toBe(selectedPaperColor);
+    rerender(<MessageCardRenderer card={{ ...defaultCard, cardStyle: 'polaroid', cardColor: '#4f81d4' }} mini />);
+    expect(container.querySelector('[data-card-style="polaroid"]')).not.toBeNull();
+    expect(container.querySelector('[data-envelope-paper]')).toBeNull();
   });
 
-  it('sizes the envelope letter from its message and keeps the selected font with a drawn flower accent', () => {
+  it('uses the selected font and font color, sizes the letter from its message, and adds subtle edge burns', () => {
     const message = 'A little note, just for you.';
-    const { container } = render(
-      <MessageCardRenderer card={{ ...defaultCard, message, fontStyle: 'modern' }} />,
+    const fontColor = '#c23a72';
+    const cardColor = '#397ac8';
+    const { container, rerender } = render(
+      <MessageCardRenderer card={{ ...defaultCard, message, fontStyle: 'modern', fontColor, cardColor }} />,
     );
 
     const paper = container.querySelector<HTMLElement>('[data-envelope-paper]');
     const letterContent = container.querySelector<HTMLElement>('[data-envelope-letter-content]');
     const messageText = container.querySelector('p.font-body.tracking-wide');
     const texture = paper?.querySelector<HTMLElement>('[data-paper-lines]');
+    const burn = paper?.querySelector<HTMLElement>('[data-paper-burn]');
     const flower = container.querySelector('[data-envelope-flower]');
 
     expect(paper?.style.height).toBe('');
-    expect(paper?.style.backgroundImage).toBe('');
+    expect(paper?.style.backgroundColor).toBe('rgb(57, 122, 200)');
     expect(letterContent?.textContent).toContain(message);
     expect(letterContent?.className).toContain('text-left');
     expect(messageText).not.toBeNull();
+    expect(messageText?.getAttribute('style')).toContain('rgb(194, 58, 114)');
     expect(texture).not.toBeNull();
+    expect(burn).not.toBeNull();
     expect(flower).not.toBeNull();
     expect(flower?.tagName.toLowerCase()).toBe('svg');
     expect(flower?.getAttribute('class')).toContain('bottom-5');
     expect(container.textContent).not.toContain('🌸');
+
+    rerender(<MessageCardRenderer card={{ ...defaultCard, message, fontStyle: 'handwritten', fontColor, cardColor }} />);
+    expect(container.querySelector('p.font-handwritten')).not.toBeNull();
   });
 
   it('shows the mark with a contrasting black or white outline', () => {

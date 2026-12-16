@@ -197,7 +197,7 @@ export const FlowerCreator = ({ onComplete, onCardChange }: FlowerCreatorProps) 
               {fontStyles.map(f => (
                 <OptionButton key={f} selected={card.fontStyle === f} onClick={() => update({ fontStyle: f })}>
                   <span className={`text-foreground/70 text-sm ${
-                    f === 'romantic' ? 'font-display italic' : f === 'handwritten' ? 'font-body' : 'font-body font-semibold tracking-wide'
+                    f === 'romantic' ? 'font-display italic' : f === 'handwritten' ? 'font-handwritten' : 'font-body font-semibold tracking-wide'
                   }`}>{f === 'romantic' ? 'Romantic Script' : f === 'handwritten' ? 'Handwritten' : 'Modern Serif'}</span>
                 </OptionButton>
               ))}

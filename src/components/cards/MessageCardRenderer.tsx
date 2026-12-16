@@ -26,7 +26,7 @@ export const MessageCardRenderer = ({ card, mini = false, expanded = false }: Me
 const fontClasses = (font: FontStyle) => {
   switch (font) {
     case 'romantic': return 'font-display italic';
-    case 'handwritten': return 'font-body';
+    case 'handwritten': return 'font-handwritten';
     case 'modern': return 'font-body font-semibold tracking-wide';
   }
 };
@@ -57,57 +57,27 @@ const cardMarkOutline = (color: string) => {
   return whiteContrast > blackContrast ? '#fff' : '#000';
 };
 
-const agedPaperColor = (color: string) => {
-  if (!/^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(color)) return color;
-  const hex = color.length === 4
-    ? color.slice(1).split('').map(channel => channel + channel).join('')
-    : color.slice(1);
-  const cardChannels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16));
-  const parchmentChannels = [224, 197, 144];
-  return `#${cardChannels.map((channel, index) =>
-    Math.round(channel * 0.18 + parchmentChannels[index] * 0.82).toString(16).padStart(2, '0')
-  ).join('')}`;
-};
-
-const Msg = ({ card, mini, expanded = false, surfaceColor, letterStyle = false }: {
+const Msg = ({ card, mini, expanded = false, letterStyle = false }: {
   card: BloomCard;
   mini: boolean;
   expanded?: boolean;
-  surfaceColor?: string;
   letterStyle?: boolean;
 }) => {
-  const preferredColor = card.fontColor || 'hsl(0 0% 15%)';
-  const surfaceLuminance = surfaceColor ? hexLuminance(surfaceColor) : null;
-  const textLuminance = hexLuminance(preferredColor);
-  const contrast = surfaceLuminance !== null && textLuminance !== null
-    ? (Math.max(surfaceLuminance, textLuminance) + 0.05) / (Math.min(surfaceLuminance, textLuminance) + 0.05)
-    : Infinity;
-  const textColor = contrast >= 4.5
-    ? preferredColor
-    : surfaceLuminance !== null
-      ? surfaceLuminance < 0.18 ? '#fff8ef' : '#1a1a26'
-      : preferredColor;
-  const senderColor = card.fontColor ? textColor : 'hsl(0 0% 30%)';
+  const textColor = card.fontColor || 'hsl(0 0% 15%)';
 
   return (
     <div className={letterStyle ? 'text-left space-y-3' : 'text-center space-y-1.5'}>
       {!letterStyle && <DecoRow card={card} size={mini ? 16 : 26} />}
       <p
         className={`${letterStyle ? 'leading-[1.55]' : 'leading-relaxed'} ${fontClasses(card.fontStyle)} ${mini ? 'text-[10px]' : letterStyle ? 'text-lg' : 'text-sm'} ${!mini && !expanded && !letterStyle ? 'max-h-36 overflow-y-auto' : ''} whitespace-pre-wrap break-words`}
-        style={{
-          color: textColor,
-          textShadow: letterStyle ? 'none' : '0 1px 3px hsl(0 0% 100% / 0.5)',
-        }}
+        style={{ color: textColor }}
       >
         {card.message || 'Your message...'}
       </p>
       {card.senderName && (
         <p
           className={`${fontClasses(card.fontStyle)} ${mini ? 'text-[8px]' : letterStyle ? 'text-base' : 'text-xs'}`}
-          style={{
-            color: senderColor,
-            textShadow: letterStyle ? 'none' : '0 1px 2px hsl(0 0% 100% / 0.4)',
-          }}
+          style={{ color: textColor }}
         >
           — {card.senderName}
         </p>
@@ -120,6 +90,7 @@ const Msg = ({ card, mini, expanded = false, surfaceColor, letterStyle = false }
 /* ── 1. Polaroid Card ── */
 const PolaroidCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: boolean; expanded?: boolean }) => (
   <div
+    data-card-style="polaroid"
     className="relative"
     style={{ transform: 'rotate(-2deg)' }}
   >
@@ -129,7 +100,7 @@ const PolaroidCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
     >
       <div
         className={`${mini ? 'h-16' : expanded ? 'min-h-[180px]' : 'h-45'} flex items-center justify-center ${expanded ? '' : 'overflow-hidden'}`}
-        style={{ backgroundColor: `${card.cardColor}ee`, borderRadius: '1px' }}
+        style={{ backgroundColor: card.cardColor, borderRadius: '1px' }}
       >
         <Msg card={{ ...card, fontStyle: card.fontStyle }} mini={mini} expanded={expanded} />
       </div>
@@ -149,10 +120,11 @@ const PolaroidCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
 const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: boolean; expanded?: boolean }) => {
   const [opened, setOpened] = useState(false);
   const gradientId = `envelope-${useId().replace(/:/g, '')}`;
-  const paperColor = agedPaperColor(card.cardColor);
+  const paperColor = card.cardColor;
 
   return (
     <div
+      data-card-style="envelope"
       className={`relative w-full ${mini ? 'max-w-[180px]' : 'max-w-xs'} ${!opened && !mini ? 'cursor-pointer' : ''}`}
       role={!mini ? 'button' : undefined}
       tabIndex={!mini ? 0 : undefined}
@@ -170,7 +142,8 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
       <div
         className="absolute inset-0 overflow-hidden rounded-xl border border-white/15"
         style={{
-          background: 'linear-gradient(145deg, #a54f68 0%, #853b59 48%, #6d2d49 100%)',
+          backgroundColor: paperColor,
+          backgroundImage: 'linear-gradient(145deg, rgba(255,255,255,0.12), rgba(0,0,0,0.16))',
           boxShadow: '0 18px 38px hsl(0 0% 0% / 0.38), inset 0 1px 0 hsl(0 0% 100% / 0.24)',
         }}
       >
@@ -213,8 +186,23 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
               opacity: 0.7,
             }}
           />
+          <div
+            data-paper-burn
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage: [
+                'radial-gradient(ellipse at 0% 0%, rgba(70, 38, 20, 0.22), transparent 16%)',
+                'radial-gradient(ellipse at 100% 0%, rgba(70, 38, 20, 0.18), transparent 15%)',
+                'radial-gradient(ellipse at 0% 100%, rgba(70, 38, 20, 0.2), transparent 17%)',
+                'radial-gradient(ellipse at 100% 100%, rgba(70, 38, 20, 0.22), transparent 16%)',
+                'linear-gradient(90deg, rgba(70, 38, 20, 0.08), transparent 7%, transparent 93%, rgba(70, 38, 20, 0.08))',
+                'linear-gradient(0deg, rgba(70, 38, 20, 0.08), transparent 5%, transparent 95%, rgba(70, 38, 20, 0.08))',
+              ].join(', '),
+              mixBlendMode: 'multiply',
+            }}
+          />
           <div data-envelope-letter-content className="relative pt-3 pr-9 pb-9 text-left">
-            <Msg card={card} mini={mini} expanded={expanded} surfaceColor={paperColor} letterStyle />
+            <Msg card={card} mini={mini} expanded={expanded} letterStyle />
           </div>
           <svg
             data-envelope-flower
@@ -242,14 +230,14 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
       >
         <defs>
           <linearGradient id={`${gradientId}-fold`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#f4b9a2" stopOpacity=".23" />
-            <stop offset="100%" stopColor="#3b1830" stopOpacity=".28" />
+            <stop offset="0%" stopColor="#fff" stopOpacity=".2" />
+            <stop offset="100%" stopColor="#000" stopOpacity=".12" />
           </linearGradient>
         </defs>
         <polygon points="0,0 50,53 0,100" fill={`url(#${gradientId}-fold)`} />
         <polygon points="100,0 50,53 100,100" fill={`url(#${gradientId}-fold)`} />
-        <polygon points="0,100 50,53 100,100" fill="#54213f" fillOpacity=".22" />
-        <path d="M0 0 50 53 100 0 M0 100 50 53 100 100" fill="none" stroke="#f8c5ac" strokeOpacity=".36" strokeWidth=".7" />
+        <polygon points="0,100 50,53 100,100" fill="#000" fillOpacity=".1" />
+        <path d="M0 0 50 53 100 0 M0 100 50 53 100 100" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth=".7" />
       </svg>
 
       <motion.svg
@@ -264,12 +252,12 @@ const EnvelopeCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
       >
         <defs>
           <linearGradient id={`${gradientId}-flap`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#b45a70" />
-            <stop offset="100%" stopColor="#76314e" />
+            <stop offset="0%" stopColor={card.cardColor} />
+            <stop offset="100%" stopColor="#000" stopOpacity=".2" />
           </linearGradient>
         </defs>
         <polygon points="0,0 100,0 50,56" fill={`url(#${gradientId}-flap)`} />
-        <path d="M1 1 50 55 99 1" fill="none" stroke="#f4c3ac" strokeOpacity=".34" strokeWidth=".8" />
+        <path d="M1 1 50 55 99 1" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth=".8" />
       </motion.svg>
 
       {!mini && (
@@ -306,13 +294,14 @@ const ClassicCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: 
 
   return (
     <div
+      data-card-style="classic"
       className={`relative ${mini ? 'max-w-[180px]' : 'max-w-xs w-full'} cursor-pointer`}
       style={{ perspective: '800px' }}
       onClick={() => !isOpen && setIsOpen(true)}
     >
       <div
         className={`relative border border-foreground/10 ${mini ? 'rounded-lg p-2' : 'rounded-xl p-5'}`}
-        style={{ backgroundColor: `${card.cardColor}dd`, minHeight: mini ? '80px' : '140px' }}
+        style={{ backgroundColor: card.cardColor, minHeight: mini ? '80px' : '140px' }}
       >
         <span
           aria-hidden="true"
@@ -336,7 +325,7 @@ const ClassicCard = ({ card, mini, expanded = false }: { card: BloomCard; mini: 
 
       <motion.div
         className={`absolute inset-0 border border-foreground/10 origin-left ${mini ? 'rounded-lg' : 'rounded-xl'}`}
-        style={{ backgroundColor: `${card.cardColor}ee`, backfaceVisibility: 'hidden' }}
+        style={{ backgroundColor: card.cardColor, backfaceVisibility: 'hidden' }}
         initial={false}
         animate={{ rotateY: isOpen ? -170 : 0 }}
         transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}

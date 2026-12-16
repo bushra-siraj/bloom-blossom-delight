@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Quicksand:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Quicksand:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -52,6 +52,7 @@
 
     --font-display: 'Playfair Display', serif;
     --font-body: 'Quicksand', sans-serif;
+    --font-handwriting: 'Patrick Hand', cursive;
 
     --shadow-glow: 0 0 25px -5px hsl(330 60% 65% / 0.25);
     --shadow-glow-lg: 0 0 50px -10px hsl(330 60% 65% / 0.35);
@@ -128,5 +129,8 @@
   }
   .font-body {
     font-family: var(--font-body);
+  }
+  .font-handwritten {
+    font-family: var(--font-handwriting);
   }
 }
