@@ -26,8 +26,8 @@ export const MessageCardRenderer = ({ card, mini = false, expanded = false }: Me
 const fontClasses = (font: FontStyle) => {
   switch (font) {
     case 'romantic': return 'font-display italic';
-    case 'handwritten': return 'font-body';
-    case 'modern': return 'font-body font-semibold tracking-wide';
+    case 'handwritten': return 'font-handwritten';
+    case 'modern': return 'font-modern font-semibold tracking-wide';
   }
 };
 
@@ -77,13 +77,11 @@ const Msg = ({ card, mini, expanded = false, surfaceColor, letterStyle = false }
       : preferredColor;
   const textColor = letterStyle ? preferredColor : contrastTextColor;
   const senderColor = card.fontColor ? textColor : 'hsl(0 0% 30%)';
-  const selectedFontClass = letterStyle && card.fontStyle === 'handwritten'
-    ? 'font-handwritten'
-    : fontClasses(card.fontStyle);
+  const selectedFontClass = fontClasses(card.fontStyle);
 
   return (
     <div className={letterStyle ? 'text-left space-y-3' : 'text-center space-y-1.5'}>
-      {!letterStyle && <DecoRow card={card} size={mini ? 16 : 26} />}
+      <DecoRow card={card} size={mini ? 16 : 26} />
       <p
         className={`${letterStyle ? 'leading-[1.55]' : 'leading-relaxed'} ${selectedFontClass} ${mini ? 'text-[10px]' : letterStyle ? 'text-lg' : 'text-sm'} ${!mini && !expanded && !letterStyle ? 'max-h-36 overflow-y-auto' : ''} whitespace-pre-wrap break-words`}
         style={{
@@ -127,11 +125,9 @@ const PolaroidCard = ({ card, mini, expanded = false }: { card: BloomCard; mini:
         <Msg card={{ ...card, fontStyle: card.fontStyle }} mini={mini} expanded={expanded} />
       </div>
       <div className={`text-center ${mini ? 'mt-1' : 'mt-2'}`}>
-        {card.senderName && (
-          <p className={`text-background/60 font-body ${mini ? 'text-[7px]' : 'text-[10px]'}`}>
-            with love ♡
-          </p>
-        )}
+        <p className={`text-background/60 font-body ${mini ? 'text-[7px]' : 'text-[10px]'}`}>
+          with love ♥
+        </p>
       </div>
     </div>
     <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-10 h-3 bg-foreground/15 rounded-sm rotate-1" />

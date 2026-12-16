@@ -59,7 +59,7 @@ describe('MessageCardRenderer', () => {
 
     const paper = container.querySelector<HTMLElement>('[data-envelope-paper]');
     const letterContent = container.querySelector<HTMLElement>('[data-envelope-letter-content]');
-    const messageText = container.querySelector('p.font-body.tracking-wide');
+    const messageText = container.querySelector('p.font-modern.tracking-wide');
     const texture = paper?.querySelector<HTMLElement>('[data-paper-lines]');
     const burn = paper?.querySelector<HTMLElement>('[data-paper-burn]');
     const flower = container.querySelector('[data-envelope-flower]');
@@ -69,6 +69,7 @@ describe('MessageCardRenderer', () => {
     expect(letterContent?.textContent).toContain(message);
     expect(letterContent?.className).toContain('text-left');
     expect(messageText).not.toBeNull();
+    expect(letterContent?.querySelector('svg')).not.toBeNull();
     expect(messageText?.getAttribute('style')).toContain('rgb(194, 58, 114)');
     expect(texture).not.toBeNull();
     expect(burn).not.toBeNull();
@@ -79,6 +80,25 @@ describe('MessageCardRenderer', () => {
 
     rerender(<MessageCardRenderer card={{ ...defaultCard, message, fontStyle: 'handwritten', fontColor, cardColor }} />);
     expect(container.querySelector('p.font-handwritten')).not.toBeNull();
+  });
+
+  it('uses the handwritten font on every card style and always shows the Polaroid sign-off', () => {
+    const { container, rerender } = render(
+      <MessageCardRenderer card={{ ...defaultCard, cardStyle: 'polaroid', fontStyle: 'handwritten', senderName: '' }} mini />,
+    );
+
+    expect(container.querySelector('[data-card-style="polaroid"] p.font-handwritten')).not.toBeNull();
+    expect(container.textContent).toContain('with love ♥');
+
+    rerender(
+      <MessageCardRenderer card={{ ...defaultCard, cardStyle: 'classic', fontStyle: 'handwritten' }} />,
+    );
+    expect(container.querySelector('[data-card-style="classic"] p.font-handwritten')).not.toBeNull();
+
+    rerender(
+      <MessageCardRenderer card={{ ...defaultCard, cardStyle: 'envelope', fontStyle: 'handwritten' }} mini />,
+    );
+    expect(container.querySelector('[data-card-style="envelope"] p.font-handwritten')).not.toBeNull();
   });
 
   it('shows the mark with a contrasting black or white outline', () => {
