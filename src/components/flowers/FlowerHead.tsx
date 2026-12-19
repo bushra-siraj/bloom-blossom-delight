@@ -1,4 +1,7 @@
+import { useId } from 'react';
 import type { FlowerType } from '@/types/bloom';
+import roseImage from '@/assets/rose.png';
+import tulipImage from '@/assets/tulip.png';
 import { adjustColor } from './colorMap';
 
 interface FlowerHeadProps {
@@ -20,69 +23,41 @@ const typeBase: Record<FlowerType, { petal: string; center: string }> = {
   'cherry-blossom': { petal: '#F3D6DB', center: '#2A1F24' },
 };
 
+const makeTintMatrix = (color: string) => {
+  const match = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(color);
+  const channels = match
+    ? match.slice(1).map(channel => parseInt(channel, 16) / 255)
+    : [1, 0.45, 0.42];
+  const tintStrength = 1.1;
+
+  return [
+    ...channels.map(channel =>
+      `${(channel * tintStrength).toFixed(4)} 0 0 0 0`
+    ),
+    '0 0 0 1 0',
+  ].join(' ');
+};
+
 export const FlowerHead = ({ type, c, customColor }: FlowerHeadProps) => {
   const basePetal = customColor || typeBase[type].petal;
   const petal = basePetal;
   const petalDark = adjustColor(basePetal, -30);
   const petalLight = adjustColor(basePetal, 35);
   const centerTone = typeBase[type].center || c.center;
+  const tintFilterId = `flower-tint-${useId().replace(/:/g, '')}`;
 
   switch (type) {
     case 'rose':
       return (
         <g>
-          {/* Shadow effect */}
-          <ellipse cx="52" cy="60" rx="25" ry="8" fill="rgba(0,0,0,0.2)" opacity="0.6" />
-          
-          {/* Outer guard petals with enhanced shadow */}
-          <path d="M50 58 Q28 52 22 36 Q20 18 36 14 Q46 12 50 24 Q54 12 64 14 Q80 18 78 36 Q72 52 50 58Z"
-            fill={petalLight} stroke={OUTLINE} strokeWidth="1.2" strokeLinejoin="round" opacity="0.9"
-            filter="drop-shadow(2px 2px 4px rgba(0,0,0,0.3))" />
-          
-          {/* Left outer petal */}
-          <path d="M32 54 Q14 44 16 28 Q18 16 32 14 Q40 14 42 26 Q40 40 32 54Z"
-            fill={petal} stroke={OUTLINE} strokeWidth="1" strokeLinejoin="round"
-            filter="drop-shadow(1px 1px 3px rgba(0,0,0,0.25))" />
-          
-          {/* Right outer petal */}
-          <path d="M68 54 Q86 44 84 28 Q82 16 68 14 Q60 14 58 26 Q60 40 68 54Z"
-            fill={petal} stroke={OUTLINE} strokeWidth="1" strokeLinejoin="round"
-            filter="drop-shadow(1px 1px 3px rgba(0,0,0,0.25))" />
-          
-          {/* Left mid petal */}
-          <path d="M38 50 Q24 42 26 30 Q28 22 38 20 Q44 20 46 30 Q44 42 38 50Z"
-            fill={petalDark} stroke={OUTLINE} strokeWidth="0.9" strokeLinejoin="round" opacity="0.85"
-            filter="drop-shadow(1px 1px 2px rgba(0,0,0,0.2))" />
-          
-          {/* Right mid petal */}
-          <path d="M62 50 Q76 42 74 30 Q72 22 62 20 Q56 20 54 30 Q56 42 62 50Z"
-            fill={petalDark} stroke={OUTLINE} strokeWidth="0.9" strokeLinejoin="round" opacity="0.85"
-            filter="drop-shadow(1px 1px 2px rgba(0,0,0,0.2))" />
-          
-          {/* Inner left petal */}
-          <path d="M44 46 Q34 40 36 30 Q38 24 44 24 Q48 24 50 32 Q48 40 44 46Z"
-            fill={adjustColor(petal, -15)} stroke={OUTLINE} strokeWidth="0.8" strokeLinejoin="round" opacity="0.9"
-            filter="drop-shadow(0.5px 0.5px 1px rgba(0,0,0,0.15))" />
-          
-          {/* Inner right petal */}
-          <path d="M56 46 Q66 40 64 30 Q62 24 56 24 Q52 24 50 32 Q52 40 56 46Z"
-            fill={adjustColor(petal, -15)} stroke={OUTLINE} strokeWidth="0.8" strokeLinejoin="round" opacity="0.9"
-            filter="drop-shadow(0.5px 0.5px 1px rgba(0,0,0,0.15))" />
-          
-          {/* Center spiral petals */}
-          <path d="M50 42 Q42 38 44 32 Q46 28 50 30 Q52 32 50 36Z"
-            fill={petalDark} stroke={OUTLINE} strokeWidth="0.7" strokeLinejoin="round" opacity="0.7" />
-          
-          <path d="M50 42 Q58 38 56 32 Q54 28 50 30 Q48 32 50 36Z"
-            fill={petalDark} stroke={OUTLINE} strokeWidth="0.7" strokeLinejoin="round" opacity="0.7" />
-          
-          {/* Tight center bud */}
-          <path d="M50 38 Q47 35 48 32 Q49 30 50 32 Q51 35 50 38Z"
-            fill={adjustColor(petalDark, -25)} stroke={OUTLINE} strokeWidth="0.6" opacity="0.8" />
-          
-          {/* Center highlight with subtle glow */}
-          <circle cx="49" cy="34" r="1.5" fill={adjustColor(petalLight, 20)} opacity="0.8"
-            filter="drop-shadow(0 0 2px rgba(255,255,255,0.4))" />
+          <defs>
+            <filter id={tintFilterId} colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values={makeTintMatrix(petal)} />
+            </filter>
+          </defs>
+          <svg x="10" y="8" width="80" height="54" viewBox="180 12 356 242" preserveAspectRatio="xMidYMid meet">
+            <image href={roseImage} x="0" y="0" width="736" height="318" filter={`url(#${tintFilterId})`} />
+          </svg>
         </g>
       );
 
@@ -143,13 +118,14 @@ export const FlowerHead = ({ type, c, customColor }: FlowerHeadProps) => {
     case 'tulip':
       return (
         <g>
-          <path d="M30 58 Q28 34 38 20 Q44 12 50 10 Q56 12 62 20 Q72 34 70 58 Q50 66 30 58Z"
-            fill={petal} stroke={OUTLINE} strokeWidth="1.25" strokeLinejoin="round" />
-          <path d="M30 58 Q30 40 40 24 Q42 30 44 40 Q38 50 30 58Z"
-            fill={petalLight} stroke={OUTLINE} strokeWidth="0.75" opacity="0.75" />
-          <path d="M70 58 Q70 40 60 24 Q58 30 56 40 Q62 50 70 58Z"
-            fill={petalLight} stroke={OUTLINE} strokeWidth="0.75" opacity="0.75" />
-          <path d="M50 14 Q48 32 50 56" fill="none" stroke={petalDark} strokeWidth="0.8" opacity="0.35" />
+          <defs>
+            <filter id={tintFilterId} colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values={makeTintMatrix(petal)} />
+            </filter>
+          </defs>
+          <svg x="24" y="7" width="52" height="58" viewBox="35 15 130 145" preserveAspectRatio="xMidYMid meet">
+            <image href={tulipImage} x="0" y="0" width="200" height="200" filter={`url(#${tintFilterId})`} />
+          </svg>
         </g>
       );
 
